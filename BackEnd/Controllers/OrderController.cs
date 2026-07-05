@@ -23,6 +23,7 @@ namespace BackEnd.Controllers
         private readonly ILogger<OrderController> _logger;
         private readonly IRecaptchaService _recaptchaService;
         private readonly IUserBehaviorTrackingService _trackingService;
+        private readonly ISessionIdService _sessionIdService;
 
         public OrderController(
             ApplicationDbContext context,
@@ -30,7 +31,8 @@ namespace BackEnd.Controllers
             IConfiguration configuration,
             ILogger<OrderController> logger,
             IRecaptchaService recaptchaService,
-            IUserBehaviorTrackingService trackingService)
+            IUserBehaviorTrackingService trackingService,
+            ISessionIdService sessionIdService)
         {
             _context = context;
             _mapper = mapper;
@@ -38,10 +40,11 @@ namespace BackEnd.Controllers
             _logger = logger;
             _recaptchaService = recaptchaService;
             _trackingService = trackingService;
+            _sessionIdService = sessionIdService;
         }
 
         private string? GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
-        private string? GetSessionId() => Request.Headers.TryGetValue("X-Markety-Session-Id", out var value) ? value.ToString() : null;
+        private string GetSessionId() => _sessionIdService.ResolveSessionId(HttpContext);
 
         // ── CheckOut ──────────────────────────────────────────────────────────
 

@@ -25,7 +25,7 @@ export const CheckoutPage = () => {
   const [paymentMethod, setPaymentMethod] = useState(paymentOptions[0].value);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
-  const [loadingAddresses, setLoadingAddresses] = useState(true);
+  const [, setLoadingAddresses] = useState(true);
 
   // Promo Code States
   const [promoCodeInput, setPromoCodeInput] = useState('');

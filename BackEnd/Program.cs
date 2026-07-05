@@ -68,6 +68,7 @@ builder.Services.Configure<RecommendationSettings>(builder.Configuration.GetSect
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IUserBehaviorTrackingService, UserBehaviorTrackingService>();
 builder.Services.AddScoped<IRecommendationService, RecommendationService>();
+builder.Services.AddSingleton<ISessionIdService>(new SessionIdService(jwtKey));
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddControllers()
@@ -141,7 +142,8 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? Array.Empty<string>())
               .AllowAnyHeader()
               .AllowAnyMethod()
-              .AllowCredentials();
+              .AllowCredentials()
+              .WithExposedHeaders("X-Markety-Session-Id");
     });
 });
 
@@ -202,11 +204,33 @@ builder.Services.AddRateLimiter(options =>
             });
     });
 
-    options.AddFixedWindowLimiter("ai", limiter =>
+    // Authenticated callers keep the standard 15/min budget; anonymous callers (e.g. the guest
+    // shopping assistant) get a much tighter per-IP budget so the endpoint can't be farmed for
+    // free AI-provider cost (#1).
+    options.AddPolicy("ai", context =>
     {
-        limiter.PermitLimit = 15;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.QueueLimit = 0;
+        if (context.User.Identity?.IsAuthenticated == true)
+        {
+            var userKey = context.User.Identity?.Name ?? "authenticated";
+            return RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: $"user:{userKey}",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 15,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                });
+        }
+
+        var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: $"anon:{ip}",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
     });
 
     // Global limiter — protects every endpoint not covered by a named policy (#13)
@@ -274,8 +298,10 @@ if (builder.Configuration.GetValue("HttpsRedirection:Enabled", true))
 }
 
 app.UseCors("FrontendPolicy");
-app.UseRateLimiter();
+// Authentication must run before the rate limiter so identity-aware policies (e.g. "ai",
+// which grants a looser budget to authenticated users) see a populated HttpContext.User.
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();

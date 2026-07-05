@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using BackEnd.DTO.Recommendation;
+using BackEnd.Services;
 using BackEnd.Services.Recommendations;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,16 +10,18 @@ namespace BackEnd.Controllers;
 [Route("api/recommendations")]
 public sealed class RecommendationController : ControllerBase
 {
-    private const string SessionHeader = "X-Markety-Session-Id";
     private readonly IRecommendationService _recommendationService;
     private readonly IUserBehaviorTrackingService _trackingService;
+    private readonly ISessionIdService _sessionIdService;
 
     public RecommendationController(
         IRecommendationService recommendationService,
-        IUserBehaviorTrackingService trackingService)
+        IUserBehaviorTrackingService trackingService,
+        ISessionIdService sessionIdService)
     {
         _recommendationService = recommendationService;
         _trackingService = trackingService;
+        _sessionIdService = sessionIdService;
     }
 
     [HttpGet]
@@ -49,15 +52,5 @@ public sealed class RecommendationController : ControllerBase
 
     private string? GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-    private string? GetSessionId()
-    {
-        if (!Request.Headers.TryGetValue(SessionHeader, out var value))
-            return null;
-
-        var sessionId = value.ToString();
-        if (string.IsNullOrWhiteSpace(sessionId))
-            return null;
-
-        return sessionId.Length > 120 ? sessionId[..120] : sessionId;
-    }
+    private string GetSessionId() => _sessionIdService.ResolveSessionId(HttpContext);
 }

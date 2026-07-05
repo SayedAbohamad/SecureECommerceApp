@@ -1,7 +1,6 @@
 import axiosClient from './axiosClient';
 import {
   UserDetails,
-  UserSummary,
   UpdateUserRolesPayload,
   UpdateUserStatusPayload,
   PaginatedUserResponse,

@@ -31,16 +31,13 @@ export const BackToTop = () => {
   }
 
   return (
-    <a
-      href="#"
+    <button
+      type="button"
       className="btn btn-primary btn-lg-square back-to-top"
-      onClick={(e) => {
-        e.preventDefault();
-        scrollToTop();
-      }}
+      onClick={scrollToTop}
     >
       <i className="fa fa-arrow-up"></i>
-    </a>
+    </button>
   );
 };
 

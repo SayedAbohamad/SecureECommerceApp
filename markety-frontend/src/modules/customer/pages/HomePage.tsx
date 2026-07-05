@@ -27,7 +27,6 @@ export const HomePage = () => {
   const [activeTab, setActiveTab] = useState('tab-1');
 
   const {
-    data: categories,
     isLoading: categoriesLoading,
     isError: categoriesError,
   } = useQuery({
@@ -53,8 +52,6 @@ export const HomePage = () => {
   useEffect(() => {
     // Initialize WOW.js and Owl Carousel after libraries are loaded
     let wowInstance: any = null;
-    let headerCarousel: any = null;
-    let productListCarousel: any = null;
     let productImgCarousels: any[] = [];
 
     const initAnimations = () => {
@@ -82,7 +79,7 @@ export const HomePage = () => {
         }
         
         if ($('.header-carousel').length) {
-          headerCarousel = $('.header-carousel').owlCarousel({
+          $('.header-carousel').owlCarousel({
             items: 1,
             autoplay: true,
             smartSpeed: 2000,
@@ -105,7 +102,7 @@ export const HomePage = () => {
         }
 
         if ($('.productList-carousel').length) {
-          productListCarousel = $('.productList-carousel').owlCarousel({
+          $('.productList-carousel').owlCarousel({
             autoplay: true,
             smartSpeed: 2000,
             dots: false,

@@ -2,6 +2,7 @@ using AutoMapper;
 using BackEnd.DTO.Cart;
 using BackEnd.DTO.Recommendation;
 using BackEnd.Models;
+using BackEnd.Services;
 using BackEnd.Services.Recommendations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,21 +19,24 @@ namespace BackEnd.Controllers
         private readonly IMapper _mapper;
         private readonly ILogger<CartController> _logger;
         private readonly IUserBehaviorTrackingService _trackingService;
+        private readonly ISessionIdService _sessionIdService;
 
         public CartController(
             ApplicationDbContext context,
             IMapper mapper,
             ILogger<CartController> logger,
-            IUserBehaviorTrackingService trackingService)
+            IUserBehaviorTrackingService trackingService,
+            ISessionIdService sessionIdService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
             _trackingService = trackingService;
+            _sessionIdService = sessionIdService;
         }
 
         private string? GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
-        private string? GetSessionId() => Request.Headers.TryGetValue("X-Markety-Session-Id", out var value) ? value.ToString() : null;
+        private string GetSessionId() => _sessionIdService.ResolveSessionId(HttpContext);
 
         [Authorize]
         [HttpGet("GetCart")]
