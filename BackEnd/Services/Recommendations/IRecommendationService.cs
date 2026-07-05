@@ -8,5 +8,6 @@ public interface IRecommendationService
         RecommendationRequestDto request,
         string? userId,
         string? sessionId,
+        bool isArabic = false,
         CancellationToken cancellationToken = default);
 }

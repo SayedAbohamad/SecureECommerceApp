@@ -13,7 +13,7 @@
 
 .chatbot-toggle-btn {
 	position: fixed;
-	left: 18px;
+	inset-inline-start: 18px;
 	bottom: 18px;
 	z-index: 1050;
 	display: flex;
@@ -26,7 +26,7 @@
 	border: 0;
 	border-radius: 16px;
 	box-shadow: 0 14px 34px rgba(75, 42, 178, .34);
-	text-align: left;
+	text-align: start;
 }
 
 .chatbot-toggle-btn strong,
@@ -59,7 +59,7 @@
 .chatbot-online-dot {
 	width: 8px;
 	height: 8px;
-	margin-left: auto;
+	margin-inline-start: auto;
 	background: #54e38e;
 	border: 2px solid rgba(255, 255, 255, .5);
 	border-radius: 50%;
@@ -80,7 +80,9 @@
 
 .chatbot-panel {
 	position: fixed;
-	inset: 12px auto 12px 12px;
+	top: 12px;
+	bottom: 12px;
+	inset-inline-start: 12px;
 	z-index: 1060;
 	display: flex;
 	width: 440px;
@@ -159,7 +161,7 @@
 	display: inline-block;
 	width: 6px;
 	height: 6px;
-	margin-right: 5px;
+	margin-inline-end: 5px;
 	background: #5df19b;
 	border-radius: 50%;
 }
@@ -426,9 +428,9 @@
 .chat-comparison td {
 	min-width: 92px;
 	padding: 8px;
-	border-right: 1px solid #efedf4;
+	border-inline-end: 1px solid #efedf4;
 	border-bottom: 1px solid #efedf4;
-	text-align: left;
+	text-align: start;
 	vertical-align: top;
 }
 
@@ -456,7 +458,7 @@
 	background: #fff;
 	border: 1px solid var(--chat-border);
 	border-radius: 12px;
-	text-align: left;
+	text-align: start;
 }
 
 .chat-orders > button:hover {
@@ -533,7 +535,7 @@
 }
 
 .chat-response-source i {
-	margin-right: 4px;
+	margin-inline-end: 4px;
 	color: #42a66b;
 }
 
@@ -645,7 +647,7 @@
 
 @media (max-width: 575.98px) {
 	.chatbot-toggle-btn {
-		left: 12px;
+		inset-inline-start: 12px;
 		bottom: 12px;
 		min-width: auto;
 		border-radius: 14px;

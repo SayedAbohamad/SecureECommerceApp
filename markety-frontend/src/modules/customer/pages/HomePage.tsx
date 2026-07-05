@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { cartApi } from '../../../api';
 import { resolveImageUrl } from '../../../utils/media';
 import { formatCurrencyEGP } from '../../../utils/currency';
+import { useLanguage } from '../../../hooks/useLanguage';
 
 declare global {
   interface Window {
@@ -24,6 +25,7 @@ declare global {
 export const HomePage = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { isRtl } = useLanguage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('tab-1');
@@ -90,6 +92,7 @@ export const HomePage = () => {
             loop: true,
             margin: 0,
             nav: true,
+            rtl: isRtl,
             navText: [
               '<i class="bi bi-arrow-left"></i>',
               '<i class="bi bi-arrow-right"></i>'
@@ -111,6 +114,7 @@ export const HomePage = () => {
             loop: true,
             margin: 25,
             nav: true,
+            rtl: isRtl,
             navText: [
               '<i class="fas fa-chevron-left"></i>',
               '<i class="fas fa-chevron-right"></i>'
@@ -143,6 +147,7 @@ export const HomePage = () => {
               items: 1,
               margin: 25,
               nav: true,
+              rtl: isRtl,
               navText: [
                 '<i class="bi bi-arrow-left"></i>',
                 '<i class="bi bi-arrow-right"></i>'
@@ -197,7 +202,7 @@ export const HomePage = () => {
         });
       }
     };
-  }, [products]);
+  }, [products, isRtl]);
 
   const handleAddToCart = async (product: any) => {
     if (!user) {

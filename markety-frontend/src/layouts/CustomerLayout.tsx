@@ -139,7 +139,7 @@ export const CustomerLayout = () => {
                 <input
                   type="text"
                   className="form-control"
-                  placeholder={`${t('common.search')} laptops, GPUs, components, and accessories...`}
+                  placeholder={t('navbar.searchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -147,7 +147,10 @@ export const CustomerLayout = () => {
                   }}
                   onFocus={() => setShowDropdown(true)}
                   style={{
-                    borderRadius: '8px 0 0 8px',
+                    borderStartStartRadius: '8px',
+                    borderEndStartRadius: '8px',
+                    borderStartEndRadius: 0,
+                    borderEndEndRadius: 0,
                     border: '2px solid #5B3DC8',
                     background: '#fff',
                     padding: '0.5rem 1rem',
@@ -160,7 +163,10 @@ export const CustomerLayout = () => {
                   style={{
                     background: '#5B3DC8',
                     color: '#fff',
-                    borderRadius: '0 8px 8px 0',
+                    borderStartEndRadius: '8px',
+                    borderEndEndRadius: '8px',
+                    borderStartStartRadius: 0,
+                    borderEndStartRadius: 0,
                     border: '2px solid #5B3DC8',
                     padding: '0.5rem 1.25rem',
                   }}
@@ -181,7 +187,7 @@ export const CustomerLayout = () => {
                   >
                     {searchResults.length > 0 ? (
                       <div className="p-2">
-                        <small className="text-muted mb-2 d-block px-1">Results show top 6 matches</small>
+                        <small className="text-muted mb-2 d-block px-1">{t('navbar.searchResultsHint', { count: 6 })}</small>
                         {searchResults.map((product) => (
                           <button
                             type="button"
@@ -217,13 +223,13 @@ export const CustomerLayout = () => {
                           style={{ color: '#5B3DC8', fontSize: '0.85rem' }}
                           onClick={() => submitSearch('header_dropdown')}
                         >
-                          View all results <i className="fas fa-arrow-right ms-1"></i>
+                          {t('navbar.viewAllResults')} <i className={`fas fa-arrow-${language === 'ar' ? 'left' : 'right'} ms-1`}></i>
                         </button>
                       </div>
                     ) : (
                       <div className="p-4 text-center text-muted">
                         <i className="fas fa-search mb-2" style={{ fontSize: '1.5rem', opacity: 0.5 }}></i>
-                        <p className="mb-0 small">No products match "{searchQuery}"</p>
+                        <p className="mb-0 small" dir="auto">{t('navbar.noProductsMatch', { query: searchQuery })}</p>
                       </div>
                     )}
                   </motion.div>
@@ -398,19 +404,33 @@ export const CustomerLayout = () => {
                   <input
                     type="text"
                     className="form-control"
-                    placeholder="Search products..."
+                    placeholder={t('navbar.searchPlaceholder')}
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       setShowDropdown(true);
                     }}
                     onFocus={() => setShowDropdown(true)}
-                    style={{ border: '2px solid #5B3DC8', borderRadius: '8px 0 0 8px' }}
+                    style={{
+                      border: '2px solid #5B3DC8',
+                      borderStartStartRadius: '8px',
+                      borderEndStartRadius: '8px',
+                      borderStartEndRadius: 0,
+                      borderEndEndRadius: 0,
+                    }}
                   />
                   <button
                     type="submit"
                     className="btn"
-                    style={{ background: '#5B3DC8', color: '#fff', borderRadius: '0 8px 8px 0', border: '2px solid #5B3DC8' }}
+                    style={{
+                      background: '#5B3DC8',
+                      color: '#fff',
+                      border: '2px solid #5B3DC8',
+                      borderStartEndRadius: '8px',
+                      borderEndEndRadius: '8px',
+                      borderStartStartRadius: 0,
+                      borderEndStartRadius: 0,
+                    }}
                   >
                     <i className="fas fa-search" />
                   </button>
@@ -428,7 +448,7 @@ export const CustomerLayout = () => {
                     >
                       {searchResults.length > 0 ? (
                         <div className="p-2">
-                          <small className="text-muted mb-2 d-block px-1">Results show top 6 matches</small>
+                          <small className="text-muted mb-2 d-block px-1">{t('navbar.searchResultsHint', { count: 6 })}</small>
                           {searchResults.map((product) => (
                             <button
                               type="button"
@@ -464,12 +484,12 @@ export const CustomerLayout = () => {
                             style={{ color: '#5B3DC8', fontSize: '0.85rem' }}
                             onClick={() => submitSearch('header_dropdown')}
                           >
-                            View all results <i className="fas fa-arrow-right ms-1"></i>
+                            {t('navbar.viewAllResults')} <i className={`fas fa-arrow-${language === 'ar' ? 'left' : 'right'} ms-1`}></i>
                           </button>
                         </div>
                       ) : (
-                        <div className="p-3 text-center text-muted small">
-                          No matches for "{searchQuery}"
+                        <div className="p-3 text-center text-muted small" dir="auto">
+                          {t('navbar.noProductsMatch', { query: searchQuery })}
                         </div>
                       )}
                     </motion.div>

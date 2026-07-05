@@ -33,7 +33,8 @@ public sealed class RecommendationController : ControllerBase
             request,
             GetUserId(),
             GetSessionId(),
-            cancellationToken);
+            isArabic: IsArabicRequest(),
+            cancellationToken: cancellationToken);
 
         return Ok(response);
     }
@@ -53,4 +54,7 @@ public sealed class RecommendationController : ControllerBase
     private string? GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
     private string GetSessionId() => _sessionIdService.ResolveSessionId(HttpContext);
+
+    private bool IsArabicRequest() =>
+        Request.Headers.AcceptLanguage.Any(value => value != null && value.StartsWith("ar", StringComparison.OrdinalIgnoreCase));
 }

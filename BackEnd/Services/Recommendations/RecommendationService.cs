@@ -29,6 +29,7 @@ public sealed class RecommendationService : IRecommendationService
         RecommendationRequestDto request,
         string? userId,
         string? sessionId,
+        bool isArabic = false,
         CancellationToken cancellationToken = default)
     {
         var placement = NormalizePlacement(request.Placement);
@@ -41,7 +42,7 @@ public sealed class RecommendationService : IRecommendationService
             {
                 Enabled = false,
                 Placement = placement,
-                Message = "Recommendation engine is disabled."
+                Message = isArabic ? "محرك التوصيات غير مُفعّل حاليًا." : "Recommendation engine is disabled."
             };
         }
 
@@ -66,54 +67,84 @@ public sealed class RecommendationService : IRecommendationService
             switch (placement)
             {
                 case "product_details":
-                    AddSection(response, "because_you_viewed", "Because You Viewed This", "Similar products and bundles related to the item you are viewing.",
-                        GetBecauseYouViewedThis(context, limit), context);
-                    AddSection(response, "similar_products", "Similar Products", "Products with a related category and matching features.",
-                        GetSimilarProducts(context, limit), context);
-                    var frequentlyBoughtTogether = (await GetFrequentlyBoughtTogetherAsync(context, limit, cancellationToken)).ToList();
-                    AddSection(response, "frequently_bought_together", "Frequently Bought Together", "Products often purchased in the same orders.",
+                    AddSection(response, "because_you_viewed",
+                        isArabic ? "لأنك شاهدت هذا" : "Because You Viewed This",
+                        isArabic ? "منتجات وباقات مشابهة مرتبطة بالمنتج الذي تشاهده." : "Similar products and bundles related to the item you are viewing.",
+                        GetBecauseYouViewedThis(context, limit, isArabic), context);
+                    AddSection(response, "similar_products",
+                        isArabic ? "منتجات مشابهة" : "Similar Products",
+                        isArabic ? "منتجات من فئة مشابهة وبخصائص متطابقة." : "Products with a related category and matching features.",
+                        GetSimilarProducts(context, limit, isArabic), context);
+                    var frequentlyBoughtTogether = (await GetFrequentlyBoughtTogetherAsync(context, limit, isArabic, cancellationToken)).ToList();
+                    AddSection(response, "frequently_bought_together",
+                        isArabic ? "يُشترى معه غالبًا" : "Frequently Bought Together",
+                        isArabic ? "منتجات تُشترى غالبًا في نفس الطلبات." : "Products often purchased in the same orders.",
                         frequentlyBoughtTogether.Count > 0
                             ? frequentlyBoughtTogether
-                            : GetComplementaryProducts(context, limit), context);
-                    AddSection(response, "customers_also_bought", "Customers Also Bought", "Extra products bought by customers with similar purchases.",
-                        await GetCustomersAlsoBoughtAsync(context, limit, cancellationToken), context);
+                            : GetComplementaryProducts(context, limit, isArabic), context);
+                    AddSection(response, "customers_also_bought",
+                        isArabic ? "اشترى العملاء أيضًا" : "Customers Also Bought",
+                        isArabic ? "منتجات إضافية اشتراها عملاء بمشتريات مشابهة." : "Extra products bought by customers with similar purchases.",
+                        await GetCustomersAlsoBoughtAsync(context, limit, isArabic, cancellationToken), context);
                     break;
 
                 case "cart":
-                    AddSection(response, "complete_your_setup", "Complete Your Setup", "Useful additions based on what is currently in your cart.",
-                        await GetFrequentlyBoughtTogetherAsync(context, limit, cancellationToken), context);
-                    AddSection(response, "continue_shopping", "Continue Shopping", "Pick up from products and categories you interacted with recently.",
-                        GetContinueShopping(context, limit), context);
-                    AddSection(response, "popular_products", "Popular Products", "Best-selling products across Markety customers.",
-                        await GetPopularProductsAsync(context, limit, cancellationToken), context);
+                    AddSection(response, "complete_your_setup",
+                        isArabic ? "أكمل مجموعتك" : "Complete Your Setup",
+                        isArabic ? "إضافات مفيدة بناءً على محتوى سلتك الحالية." : "Useful additions based on what is currently in your cart.",
+                        await GetFrequentlyBoughtTogetherAsync(context, limit, isArabic, cancellationToken), context);
+                    AddSection(response, "continue_shopping",
+                        isArabic ? "أكمل تسوقك" : "Continue Shopping",
+                        isArabic ? "تابع من المنتجات والفئات التي تفاعلت معها مؤخرًا." : "Pick up from products and categories you interacted with recently.",
+                        GetContinueShopping(context, limit, isArabic), context);
+                    AddSection(response, "popular_products",
+                        isArabic ? "منتجات شائعة" : "Popular Products",
+                        isArabic ? "الأكثر مبيعًا بين عملاء Markety." : "Best-selling products across Markety customers.",
+                        await GetPopularProductsAsync(context, limit, isArabic, cancellationToken), context);
                     break;
 
                 case "profile":
                 case "dashboard":
-                    AddSection(response, "recommended_for_you", "Recommended For You", "Personalized from your browsing, wishlist, cart, and orders.",
-                        GetRecommendedForYou(context, limit), context);
-                    AddSection(response, "wishlist_recommendations", "Wishlist Recommendations", "Similar to products you saved for later.",
-                        GetWishlistRecommendations(context, limit), context);
-                    AddSection(response, "recently_viewed", "Recently Viewed", "Products you recently explored.",
-                        GetRecentlyViewed(context, limit), context);
+                    AddSection(response, "recommended_for_you",
+                        isArabic ? "موصى به لك" : "Recommended For You",
+                        isArabic ? "مخصص بناءً على تصفحك وقائمة رغباتك وسلتك وطلباتك." : "Personalized from your browsing, wishlist, cart, and orders.",
+                        GetRecommendedForYou(context, limit, isArabic), context);
+                    AddSection(response, "wishlist_recommendations",
+                        isArabic ? "توصيات من قائمة رغباتك" : "Wishlist Recommendations",
+                        isArabic ? "مشابهة لمنتجات حفظتها لوقت لاحق." : "Similar to products you saved for later.",
+                        GetWishlistRecommendations(context, limit, isArabic), context);
+                    AddSection(response, "recently_viewed",
+                        isArabic ? "شاهدته مؤخرًا" : "Recently Viewed",
+                        isArabic ? "منتجات استكشفتها مؤخرًا." : "Products you recently explored.",
+                        GetRecentlyViewed(context, limit, isArabic), context);
                     break;
 
                 default:
-                    AddSection(response, "recommended_for_you", "Recommended For You", "Personalized from your interests and shopping behavior.",
-                        GetRecommendedForYou(context, limit), context);
-                    AddSection(response, "trending_products", "Trending Products", "Products getting attention recently.",
-                        await GetTrendingProductsAsync(context, limit, cancellationToken), context);
-                    AddSection(response, "new_arrivals", "New Arrivals Based On Interests", "Fresh products from categories you seem to like.",
-                        GetNewArrivals(context, limit), context);
-                    AddSection(response, "recently_viewed", "Recently Viewed", "Continue from products you checked before.",
-                        GetRecentlyViewed(context, limit), context);
+                    AddSection(response, "recommended_for_you",
+                        isArabic ? "موصى به لك" : "Recommended For You",
+                        isArabic ? "مخصص بناءً على اهتماماتك وسلوكك في التسوق." : "Personalized from your interests and shopping behavior.",
+                        GetRecommendedForYou(context, limit, isArabic), context);
+                    AddSection(response, "trending_products",
+                        isArabic ? "منتجات رائجة" : "Trending Products",
+                        isArabic ? "منتجات تحظى باهتمام متزايد مؤخرًا." : "Products getting attention recently.",
+                        await GetTrendingProductsAsync(context, limit, isArabic, cancellationToken), context);
+                    AddSection(response, "new_arrivals",
+                        isArabic ? "وصل حديثًا يناسب اهتماماتك" : "New Arrivals Based On Interests",
+                        isArabic ? "منتجات جديدة من الفئات التي يبدو أنك تفضلها." : "Fresh products from categories you seem to like.",
+                        GetNewArrivals(context, limit, isArabic), context);
+                    AddSection(response, "recently_viewed",
+                        isArabic ? "شاهدته مؤخرًا" : "Recently Viewed",
+                        isArabic ? "تابع من المنتجات التي راجعتها من قبل." : "Continue from products you checked before.",
+                        GetRecentlyViewed(context, limit, isArabic), context);
                     break;
             }
 
             if (!response.Sections.Any(section => section.Items.Count > 0))
             {
-                AddSection(response, "cold_start", "Editor's Picks", "Selected from popular and new active products to get you started.",
-                    GetEditorsPicks(context, limit), context);
+                AddSection(response, "cold_start",
+                    isArabic ? "اختيارات المحررين" : "Editor's Picks",
+                    isArabic ? "مُنتقاة من المنتجات الشائعة والجديدة لتبدأ رحلتك." : "Selected from popular and new active products to get you started.",
+                    GetEditorsPicks(context, limit, isArabic), context);
             }
 
             if (_settings.CacheMinutes > 0)
@@ -130,7 +161,7 @@ public sealed class RecommendationService : IRecommendationService
             {
                 Enabled = true,
                 Placement = placement,
-                Message = "Could not generate recommendations right now."
+                Message = isArabic ? "تعذّر إنشاء توصيات في الوقت الحالي." : "Could not generate recommendations right now."
             };
         }
     }
@@ -270,7 +301,7 @@ public sealed class RecommendationService : IRecommendationService
         };
     }
 
-    private static IEnumerable<ProductCandidate> GetRecommendedForYou(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetRecommendedForYou(RecommendationContext context, int limit, bool isArabic)
     {
         var topPreferenceCategories = context.Preferences
             .OrderByDescending(preference => preference.Score)
@@ -297,25 +328,25 @@ public sealed class RecommendationService : IRecommendationService
         var rank = 100m;
         foreach (var product in context.ActiveProducts.Where(p => topPreferenceCategories.Contains(p.CategoryId) && !seenProductIds.Contains(p.Id)))
         {
-            var categoryName = product.Category?.Name ?? "this category";
+            var categoryName = product.Category?.Name ?? (isArabic ? "هذه الفئة" : "this category");
             yield return new ProductCandidate(
                 product.Id,
                 rank--,
                 "recommended_for_you",
-                $"Recommended because you showed interest in {categoryName}.");
+                isArabic ? $"موصى به لأنك أبديت اهتمامًا بـ {categoryName}." : $"Recommended because you showed interest in {categoryName}.");
         }
 
-        foreach (var fallback in GetEditorsPicks(context, limit))
+        foreach (var fallback in GetEditorsPicks(context, limit, isArabic))
             yield return fallback with { Score = fallback.Score * 0.6m };
     }
 
-    private static IEnumerable<ProductCandidate> GetSimilarProducts(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetSimilarProducts(RecommendationContext context, int limit, bool isArabic)
     {
         if (!context.ProductId.HasValue || !context.ProductById.TryGetValue(context.ProductId.Value, out var source))
             return Enumerable.Empty<ProductCandidate>();
 
         var sourceTokens = Tokenize($"{source.Name} {source.Description} {source.Category?.Name}");
-        var categoryName = source.Category?.Name ?? "same category";
+        var categoryName = source.Category?.Name ?? (isArabic ? "الفئة نفسها" : "same category");
 
         return context.ActiveProducts
             .Where(product => product.Id != source.Id)
@@ -330,15 +361,15 @@ public sealed class RecommendationService : IRecommendationService
                     categoryScore + tokenOverlap,
                     "similar_products",
                     product.CategoryId == source.CategoryId
-                        ? $"Similar to {source.Name} because it is also in {categoryName}."
-                        : $"Similar to {source.Name} based on matching product features.");
+                        ? (isArabic ? $"مشابه لـ {source.Name} لأنه أيضًا ضمن {categoryName}." : $"Similar to {source.Name} because it is also in {categoryName}.")
+                        : (isArabic ? $"مشابه لـ {source.Name} بناءً على خصائص متطابقة." : $"Similar to {source.Name} based on matching product features."));
             })
             .Where(candidate => candidate.Score > 0)
             .OrderByDescending(candidate => candidate.Score)
             .Take(limit);
     }
 
-    private static IEnumerable<ProductCandidate> GetBecauseYouViewedThis(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetBecauseYouViewedThis(RecommendationContext context, int limit, bool isArabic)
     {
         var viewedEvents = context.RecentEvents
             .Where(e => e.ProductId.HasValue &&
@@ -373,14 +404,14 @@ public sealed class RecommendationService : IRecommendationService
                     product.Id,
                     100m - viewedProducts.IndexOf(source),
                     "because_you_viewed",
-                    $"Recommended because you viewed {source.Name}.")))
+                    isArabic ? $"موصى به لأنك شاهدت {source.Name}." : $"Recommended because you viewed {source.Name}.")))
             .GroupBy(candidate => candidate.ProductId)
             .Select(group => group.OrderByDescending(candidate => candidate.Score).First())
             .OrderByDescending(candidate => candidate.Score)
             .Take(limit);
     }
 
-    private static IEnumerable<ProductCandidate> GetComplementaryProducts(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetComplementaryProducts(RecommendationContext context, int limit, bool isArabic)
     {
         var sourceIds = GetSourceProductIds(context);
         var sourceCategoryIds = sourceIds
@@ -399,12 +430,15 @@ public sealed class RecommendationService : IRecommendationService
                 product.Id,
                 50m - index,
                 "frequently_bought_together_fallback",
-                "Suggested as a complementary product while more purchase-history signals are collected."));
+                isArabic
+                    ? "مقترح كمنتج مكمّل ريثما تتوفر بيانات شراء أكثر."
+                    : "Suggested as a complementary product while more purchase-history signals are collected."));
     }
 
     private async Task<IEnumerable<ProductCandidate>> GetFrequentlyBoughtTogetherAsync(
         RecommendationContext context,
         int limit,
+        bool isArabic,
         CancellationToken cancellationToken)
     {
         var sourceIds = GetSourceProductIds(context);
@@ -437,12 +471,15 @@ public sealed class RecommendationService : IRecommendationService
                 item.ProductId,
                 item.Score,
                 "frequently_bought_together",
-                "Recommended because customers often bought this together with items you viewed or added to cart."));
+                isArabic
+                    ? "موصى به لأن عملاء آخرين اشتروه غالبًا مع منتجات شاهدتها أو أضفتها إلى السلة."
+                    : "Recommended because customers often bought this together with items you viewed or added to cart."));
     }
 
     private async Task<IEnumerable<ProductCandidate>> GetCustomersAlsoBoughtAsync(
         RecommendationContext context,
         int limit,
+        bool isArabic,
         CancellationToken cancellationToken)
     {
         if (!context.ProductId.HasValue)
@@ -474,12 +511,15 @@ public sealed class RecommendationService : IRecommendationService
                 item.ProductId,
                 item.Score,
                 "customers_also_bought",
-                "Recommended because users with similar purchase interests bought this."));
+                isArabic
+                    ? "موصى به لأن مستخدمين لديهم اهتمامات شراء مشابهة اشتروا هذا المنتج."
+                    : "Recommended because users with similar purchase interests bought this."));
     }
 
     private async Task<IEnumerable<ProductCandidate>> GetTrendingProductsAsync(
         RecommendationContext context,
         int limit,
+        bool isArabic,
         CancellationToken cancellationToken)
     {
         var since = DateTime.UtcNow.AddDays(-_settings.TrendingDays);
@@ -502,12 +542,15 @@ public sealed class RecommendationService : IRecommendationService
                 item.ProductId,
                 item.Score,
                 "trending_products",
-                "Trending among Markety shoppers based on recent views, carts, and purchases."));
+                isArabic
+                    ? "رائج بين متسوقي Markety بناءً على المشاهدات والسلال والمشتريات الأخيرة."
+                    : "Trending among Markety shoppers based on recent views, carts, and purchases."));
     }
 
     private async Task<IEnumerable<ProductCandidate>> GetPopularProductsAsync(
         RecommendationContext context,
         int limit,
+        bool isArabic,
         CancellationToken cancellationToken)
     {
         var grouped = await _db.OrderItems
@@ -524,10 +567,12 @@ public sealed class RecommendationService : IRecommendationService
                 item.ProductId,
                 item.Score,
                 "popular_products",
-                "Popular because it is one of the most purchased products."));
+                isArabic
+                    ? "شائع لأنه من أكثر المنتجات مبيعًا."
+                    : "Popular because it is one of the most purchased products."));
     }
 
-    private static IEnumerable<ProductCandidate> GetNewArrivals(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetNewArrivals(RecommendationContext context, int limit, bool isArabic)
     {
         var preferredCategories = context.Preferences.Select(p => p.CategoryId).ToHashSet();
         var rank = 100m;
@@ -546,11 +591,11 @@ public sealed class RecommendationService : IRecommendationService
                 rank--,
                 "new_arrivals",
                 preferredCategories.Contains(product.CategoryId)
-                    ? $"New arrival based on your interest in {product.Category?.Name}."
-                    : "New arrival selected from the latest active products."));
+                    ? (isArabic ? $"وصل حديثًا بناءً على اهتمامك بـ {product.Category?.Name}." : $"New arrival based on your interest in {product.Category?.Name}.")
+                    : (isArabic ? "وصل حديثًا من أحدث المنتجات المتاحة." : "New arrival selected from the latest active products.")));
     }
 
-    private static IEnumerable<ProductCandidate> GetRecentlyViewed(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetRecentlyViewed(RecommendationContext context, int limit, bool isArabic)
     {
         return context.RecentEvents
             .Where(e => e.ProductId.HasValue && (e.EventType == "product_view" || e.EventType == "recently_viewed"))
@@ -563,10 +608,10 @@ public sealed class RecommendationService : IRecommendationService
                 e.ProductId!.Value,
                 100 - index,
                 "recently_viewed",
-                "Shown because you recently viewed this product."));
+                isArabic ? "يظهر لأنك شاهدت هذا المنتج مؤخرًا." : "Shown because you recently viewed this product."));
     }
 
-    private static IEnumerable<ProductCandidate> GetWishlistRecommendations(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetWishlistRecommendations(RecommendationContext context, int limit, bool isArabic)
     {
         var wishlistCategories = context.RecentEvents
             .Where(e => e.EventType == "wishlist_add" && e.CategoryId.HasValue)
@@ -589,10 +634,10 @@ public sealed class RecommendationService : IRecommendationService
                 product.Id,
                 rank--,
                 "wishlist_recommendations",
-                $"Similar to items in your wishlist from {product.Category?.Name}."));
+                isArabic ? $"مشابه لعناصر في قائمة رغباتك من {product.Category?.Name}." : $"Similar to items in your wishlist from {product.Category?.Name}."));
     }
 
-    private static IEnumerable<ProductCandidate> GetContinueShopping(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetContinueShopping(RecommendationContext context, int limit, bool isArabic)
     {
         var recentCategories = context.RecentEvents
             .Where(e => e.CategoryId.HasValue)
@@ -616,10 +661,10 @@ public sealed class RecommendationService : IRecommendationService
                 product.Id,
                 rank--,
                 "continue_shopping",
-                $"Continue shopping in {product.Category?.Name}, based on your recent activity."));
+                isArabic ? $"تابع التسوق في {product.Category?.Name} بناءً على نشاطك الأخير." : $"Continue shopping in {product.Category?.Name}, based on your recent activity."));
     }
 
-    private static IEnumerable<ProductCandidate> GetEditorsPicks(RecommendationContext context, int limit)
+    private static IEnumerable<ProductCandidate> GetEditorsPicks(RecommendationContext context, int limit, bool isArabic)
     {
         var rank = 100m;
         return context.ActiveProducts
@@ -630,7 +675,9 @@ public sealed class RecommendationService : IRecommendationService
                 product.Id,
                 rank--,
                 "editors_picks",
-                "Editor's pick for new visitors based on availability and catalog freshness."));
+                isArabic
+                    ? "اختيار المحررين للزوار الجدد بناءً على التوفر وحداثة الكتالوج."
+                    : "Editor's pick for new visitors based on availability and catalog freshness."));
     }
 
     private static HashSet<Guid> GetSourceProductIds(RecommendationContext context)

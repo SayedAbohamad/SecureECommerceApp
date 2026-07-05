@@ -15,6 +15,10 @@
     "expiredCode": "Code expired. Request a new code."
   },
   "navbar": {
+    "searchPlaceholder": "Search laptops, GPUs, components, and accessories...",
+    "searchResultsHint": "Showing top {{count}} matches",
+    "viewAllResults": "View all results",
+    "noProductsMatch": "No products match \"{{query}}\"",
     "home": "Home",
     "shop": "Shop",
     "contact": "Contact",
@@ -457,7 +461,6 @@
     }
   },
   "auth": {
-    "signIn": "Sign in to continue",
     "signInCopy": "Access your Markety account and start shopping.",
     "verifyIdentity": "Verify your identity",
     "verifyIdentityCopy": "Enter the 6-digit security code sent to {{email}}.",

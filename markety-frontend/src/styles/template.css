@@ -16,7 +16,7 @@
 
 .back-to-top {
     position: fixed;
-    right: 30px;
+    inset-inline-end: 30px;
     bottom: 30px;
     display: flex;
     width: 45px;

@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL, AUTH_TOKEN_KEY, AUTH_UNAUTHORIZED_EVENT } from '../utils/constants';
 import { adoptServerSignedSessionId, getRecommendationSessionId } from '../utils/recommendationSession';
+import i18n from '../i18n';
 
 const axiosClient = axios.create({
   baseURL: API_BASE_URL,
@@ -14,6 +15,7 @@ axiosClient.interceptors.request.use((config) => {
   }
   if (config.headers) {
     config.headers['X-Markety-Session-Id'] = getRecommendationSessionId();
+    config.headers['Accept-Language'] = i18n.language?.startsWith('ar') ? 'ar' : 'en';
   }
   return config;
 });
