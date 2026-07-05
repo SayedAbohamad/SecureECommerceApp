@@ -99,16 +99,14 @@ namespace BackEnd.Migrations
                 table: "PromoCodes",
                 column: "ApplicableCategoryId",
                 principalTable: "categories",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+                principalColumn: "Id");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_PromoCodes_products_ApplicableProductId",
                 table: "PromoCodes",
                 column: "ApplicableProductId",
                 principalTable: "products",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+                principalColumn: "Id");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_SupportTickets_AspNetUsers_UserId",

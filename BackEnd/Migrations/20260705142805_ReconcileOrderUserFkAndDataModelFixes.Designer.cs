@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BackEnd.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260705014123_ReconcileOrderUserFkAndDataModelFixes")]
+    [Migration("20260705142805_ReconcileOrderUserFkAndDataModelFixes")]
     partial class ReconcileOrderUserFkAndDataModelFixes
     {
         /// <inheritdoc />
@@ -1375,13 +1375,11 @@ namespace BackEnd.Migrations
                 {
                     b.HasOne("BackEnd.Models.Category", null)
                         .WithMany()
-                        .HasForeignKey("ApplicableCategoryId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("ApplicableCategoryId");
 
                     b.HasOne("BackEnd.Models.Product", null)
                         .WithMany()
-                        .HasForeignKey("ApplicableProductId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("ApplicableProductId");
                 });
 
             modelBuilder.Entity("BackEnd.Models.Review", b =>

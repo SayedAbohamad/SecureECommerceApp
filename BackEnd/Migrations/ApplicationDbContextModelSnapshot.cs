@@ -1372,13 +1372,11 @@ namespace BackEnd.Migrations
                 {
                     b.HasOne("BackEnd.Models.Category", null)
                         .WithMany()
-                        .HasForeignKey("ApplicableCategoryId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("ApplicableCategoryId");
 
                     b.HasOne("BackEnd.Models.Product", null)
                         .WithMany()
-                        .HasForeignKey("ApplicableProductId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("ApplicableProductId");
                 });
 
             modelBuilder.Entity("BackEnd.Models.Review", b =>

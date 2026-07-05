@@ -128,17 +128,22 @@ namespace BackEnd.Models
 
             builder.Entity<BlockedIpAddress>().HasIndex(e => e.IpAddress).IsUnique();
 
+            // ClientSetNull (not SetNull): SQL Server rejects a DB-level "ON DELETE SET NULL"
+            // here because Product/Category already sit on other cascade paths, and two
+            // SET NULL paths from the same root risk "multiple cascade paths" (error 1785).
+            // ClientSetNull keeps the FK nullable and has EF null it out in-memory when the
+            // tracked principal is deleted, without requiring a DB-level cascade action.
             builder.Entity<PromoCode>()
                    .HasOne<Category>()
                    .WithMany()
                    .HasForeignKey(p => p.ApplicableCategoryId)
-                   .OnDelete(DeleteBehavior.SetNull);
+                   .OnDelete(DeleteBehavior.ClientSetNull);
 
             builder.Entity<PromoCode>()
                    .HasOne<Product>()
                    .WithMany()
                    .HasForeignKey(p => p.ApplicableProductId)
-                   .OnDelete(DeleteBehavior.SetNull);
+                   .OnDelete(DeleteBehavior.ClientSetNull);
 
             builder.Entity<SupportTicket>()
                    .HasOne(t => t.User)
