@@ -119,7 +119,7 @@ export const CustomerLayout = () => {
       {/* Main Header */}
       <header className="customer-main-header shadow-sm bg-white sticky-top" style={{ zIndex: 1020 }}>
         <Navbar expand="lg" className="customer-navbar py-2">
-          <Container className="d-flex align-items-center">
+          <Container fluid className="d-flex align-items-center px-3 px-xl-4">
             {/* Logo */}
             <Navbar.Brand as={NavLink} to="/" className="d-flex align-items-center me-4" style={{ textDecoration: 'none' }}>
               <img
@@ -134,7 +134,7 @@ export const CustomerLayout = () => {
             </Navbar.Brand>
 
             {/* Search Bar - Center */}
-            <form ref={searchRef} onSubmit={handleSearch} className="d-none d-lg-flex flex-grow-1 mx-4 position-relative" style={{ maxWidth: '500px' }}>
+            <form ref={searchRef} onSubmit={handleSearch} className="d-none d-lg-flex flex-grow-1 mx-4 position-relative" style={{ maxWidth: '500px', minWidth: '220px' }}>
               <div className="input-group">
                 <input
                   type="text"
