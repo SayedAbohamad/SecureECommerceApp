@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { reviewApi } from '../../api';
 import { useAuth } from '../../hooks/useAuth';
 import { showToast } from '../../utils/toast';
@@ -11,17 +12,18 @@ interface ReviewSummaryCardProps {
   totalReviews: number;
 }
 
-const sentimentMeta: Record<ReviewSentiment, { label: string; badgeClass: string; icon: string }> = {
-  positive: { label: 'Mostly Positive', badgeClass: 'bg-success', icon: 'fa-face-smile' },
-  mixed: { label: 'Mixed', badgeClass: 'bg-warning text-dark', icon: 'fa-face-meh' },
-  negative: { label: 'Mostly Negative', badgeClass: 'bg-danger', icon: 'fa-face-frown' },
-  neutral: { label: 'Not enough signal yet', badgeClass: 'bg-secondary', icon: 'fa-circle-question' },
-};
-
 export const ReviewSummaryCard = ({ productId, totalReviews }: ReviewSummaryCardProps) => {
+  const { t } = useTranslation();
   const { hasRole } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = hasRole('Admin') || hasRole('Manager');
+
+  const sentimentMeta: Record<ReviewSentiment, { label: string; badgeClass: string; icon: string }> = {
+    positive: { label: t('reviewSummary.sentimentPositive'), badgeClass: 'bg-success', icon: 'fa-face-smile' },
+    mixed: { label: t('reviewSummary.sentimentMixed'), badgeClass: 'bg-warning text-dark', icon: 'fa-face-meh' },
+    negative: { label: t('reviewSummary.sentimentNegative'), badgeClass: 'bg-danger', icon: 'fa-face-frown' },
+    neutral: { label: t('reviewSummary.sentimentNeutral'), badgeClass: 'bg-secondary', icon: 'fa-circle-question' },
+  };
 
   const { data: summary, isLoading, isFetching } = useQuery({
     queryKey: ['reviewSummary', productId],
@@ -34,10 +36,10 @@ export const ReviewSummaryCard = ({ productId, totalReviews }: ReviewSummaryCard
     try {
       const updated = await reviewApi.refreshSummary(productId);
       queryClient.setQueryData(['reviewSummary', productId], updated);
-      showToast.success('Review summary refreshed');
+      showToast.success(t('reviewSummary.refreshSuccess'));
     } catch (error) {
       console.error(error);
-      showToast.error('Unable to refresh summary right now');
+      showToast.error(t('reviewSummary.refreshError'));
     }
   };
 
@@ -64,13 +66,13 @@ export const ReviewSummaryCard = ({ productId, totalReviews }: ReviewSummaryCard
           <div>
             <h6 className="fw-semibold mb-1">
               <i className="fas fa-wand-magic-sparkles text-primary me-2" />
-              AI Review Summary
+              {t('reviewSummary.title')}
             </h6>
-            <p className="text-muted small mb-0">No summary generated yet.</p>
+            <p className="text-muted small mb-0">{t('reviewSummary.noSummaryYet')}</p>
           </div>
           {isAdmin && (
             <button type="button" className="btn btn-outline-primary btn-sm" onClick={handleRefresh} disabled={isFetching}>
-              {isFetching ? 'Generating...' : 'Generate summary'}
+              {isFetching ? t('reviewSummary.generatingButton') : t('reviewSummary.generateButton')}
             </button>
           )}
         </div>
@@ -86,20 +88,20 @@ export const ReviewSummaryCard = ({ productId, totalReviews }: ReviewSummaryCard
         <div>
           <h6 className="fw-semibold mb-1">
             <i className="fas fa-wand-magic-sparkles text-primary me-2" />
-            AI Review Summary
+            {t('reviewSummary.title')}
           </h6>
           <span className={`badge ${meta.badgeClass}`}>
             <i className={`fas ${meta.icon} me-1`} />
             {meta.label}
           </span>
           {summary.stale && (
-            <span className="badge bg-light text-muted ms-2">New reviews since last summary</span>
+            <span className="badge bg-light text-muted ms-2">{t('reviewSummary.staleNotice')}</span>
           )}
         </div>
         {isAdmin && (
           <button type="button" className="btn btn-outline-primary btn-sm" onClick={handleRefresh} disabled={isFetching}>
             <i className="fas fa-rotate-right me-1" />
-            {isFetching ? 'Refreshing...' : 'Refresh'}
+            {isFetching ? t('reviewSummary.refreshingButton') : t('reviewSummary.refreshButton')}
           </button>
         )}
       </div>
@@ -108,7 +110,7 @@ export const ReviewSummaryCard = ({ productId, totalReviews }: ReviewSummaryCard
         {summary.positives.length > 0 && (
           <div className="col-md-6">
             <div className="fw-semibold small text-success mb-2">
-              <i className="fas fa-thumbs-up me-1" /> Customers liked
+              <i className="fas fa-thumbs-up me-1" /> {t('reviewSummary.customersLiked')}
             </div>
             <ul className="mb-0 ps-3 small text-muted">
               {summary.positives.map((point, idx) => (
@@ -121,7 +123,7 @@ export const ReviewSummaryCard = ({ productId, totalReviews }: ReviewSummaryCard
         {summary.negatives.length > 0 && (
           <div className="col-md-6">
             <div className="fw-semibold small text-danger mb-2">
-              <i className="fas fa-thumbs-down me-1" /> Common concerns
+              <i className="fas fa-thumbs-down me-1" /> {t('reviewSummary.commonConcerns')}
             </div>
             <ul className="mb-0 ps-3 small text-muted">
               {summary.negatives.map((point, idx) => (
@@ -135,12 +137,15 @@ export const ReviewSummaryCard = ({ productId, totalReviews }: ReviewSummaryCard
       {summary.goodFor && (
         <p className="small text-muted mt-3 mb-0">
           <i className="fas fa-lightbulb text-warning me-1" />
-          <strong>Good for:</strong> {summary.goodFor}
+          <strong>{t('reviewSummary.goodFor')}</strong> {summary.goodFor}
         </p>
       )}
 
       <p className="text-muted mt-3 mb-0" style={{ fontSize: '0.75rem' }}>
-        Based on {summary.reviewCountAtGeneration} review{summary.reviewCountAtGeneration === 1 ? '' : 's'} · AI-generated summary, may not reflect every review
+        {summary.reviewCountAtGeneration === 1
+          ? t('reviewSummary.basedOnReviews', { count: summary.reviewCountAtGeneration })
+          : t('reviewSummary.basedOnReviewsPlural', { count: summary.reviewCountAtGeneration })}
+        {t('reviewSummary.aiGeneratedNotice')}
       </p>
     </div>
   );

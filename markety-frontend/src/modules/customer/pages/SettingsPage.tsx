@@ -4,11 +4,13 @@ import { useAuth } from '../../../hooks/useAuth';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Modal } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { addressApi, UserAddress } from '../../../api/addresses';
 import { notificationApi, NotificationSettings } from '../../../api/notifications';
 
 export const SettingsPage = () => {
-  const { 
+  const { t } = useTranslation();
+  const {
     user, 
     updateProfile, 
     requestPasswordChange, 
@@ -137,15 +139,15 @@ export const SettingsPage = () => {
       await resend2FA(user.email);
       setResendTimer(60);
     } catch (err) {
-      setStatus({ type: 'error', msg: 'Failed to resend code.' });
+      setStatus({ type: 'error', msg: t('settings.failedResendCode') });
     }
   };
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (profileData.phoneNumber && !phoneRegex.test(profileData.phoneNumber)) {
-      setStatus({ type: 'error', msg: 'Please enter a valid Egyptian phone number.' });
+      setStatus({ type: 'error', msg: t('settings.phoneInvalidError') });
       return;
     }
 
@@ -158,10 +160,10 @@ export const SettingsPage = () => {
         address: profileData.address,
         dateOfBirth: profileData.dob ? new Date(profileData.dob).toISOString() : undefined
       } as any);
-      setStatus({ type: 'success', msg: 'Profile updated successfully!' });
+      setStatus({ type: 'success', msg: t('settings.profileUpdated') });
       await refreshCurrentUser();
     } catch (err) {
-      setStatus({ type: 'error', msg: 'Failed to update profile. Please try again.' });
+      setStatus({ type: 'error', msg: t('settings.failedUpdateProfile') });
     } finally {
       setIsSubmitting(false);
     }
@@ -179,9 +181,9 @@ export const SettingsPage = () => {
     try {
       await toggleTwoFactor(!twoFactorEnabled);
       setTwoFactorEnabled((prev) => !prev);
-      setStatus({ type: 'success', msg: `Two-factor authentication ${twoFactorEnabled ? 'disabled' : 'enabled'} successfully.` });
+      setStatus({ type: 'success', msg: t('settings.twoFactorToggled', { state: twoFactorEnabled ? t('settings.twoFactorStateDisabled') : t('settings.twoFactorStateEnabled') }) });
     } catch (err) {
-      setStatus({ type: 'error', msg: 'Unable to update two-factor authentication setting.' });
+      setStatus({ type: 'error', msg: t('settings.failedUpdateTwoFactor') });
     } finally {
       setIsSubmitting(false);
     }
@@ -189,15 +191,15 @@ export const SettingsPage = () => {
 
   const handleSecurityRequest = async (type: 'password' | 'email' | 'delete') => {
     if (type === 'password' && securityData.newPassword !== securityData.confirmPassword) {
-      setStatus({ type: 'error', msg: 'Passwords do not match.' });
+      setStatus({ type: 'error', msg: t('settings.passwordsDoNotMatch') });
       return;
     }
     if (type === 'email' && !securityData.newEmail) {
-      setStatus({ type: 'error', msg: 'Please enter a valid email.' });
+      setStatus({ type: 'error', msg: t('settings.validEmailRequired') });
       return;
     }
     if (type === 'delete' && !securityData.deletePassword) {
-      setStatus({ type: 'error', msg: 'Password is required to delete your account.' });
+      setStatus({ type: 'error', msg: t('settings.passwordRequiredForDeletion') });
       return;
     }
 
@@ -211,10 +213,10 @@ export const SettingsPage = () => {
         await requestEmailChange(securityData.newEmail);
         setEmailChangeStep(1);
         setChangeEmailToken(null);
-        setOtpStatus({ type: 'success', msg: 'Verification code sent to your CURRENT email.' });
+        setOtpStatus({ type: 'success', msg: t('settings.verificationCodeSentCurrentEmail') });
       } else if (type === 'delete') {
         await requestAccountDeletion(securityData.deletePassword);
-        setOtpStatus({ type: 'success', msg: 'Verification code sent to your email.' });
+        setOtpStatus({ type: 'success', msg: t('settings.verificationCodeSentEmail') });
       }
       setPendingAction(type);
       setShowOtpModal(true);
@@ -222,7 +224,7 @@ export const SettingsPage = () => {
       const message = axios.isAxiosError(err)
         ? (err.response?.data?.message ?? (typeof err.response?.data === 'string' ? err.response?.data : undefined))
         : undefined;
-      setStatus({ type: 'error', msg: message || 'Failed to send verification code.' });
+      setStatus({ type: 'error', msg: message || t('settings.failedSendVerificationCode') });
     } finally {
       setIsSubmitting(false);
     }
@@ -236,7 +238,7 @@ export const SettingsPage = () => {
       if (pendingAction === 'password') {
         await confirmPasswordChange(otpCode, securityData.newPassword);
         setSecurityData({ ...securityData, newPassword: '', confirmPassword: '' });
-        setStatus({ type: 'success', msg: 'Password updated successfully!' });
+        setStatus({ type: 'success', msg: t('settings.passwordUpdated') });
         setShowOtpModal(false);
         setPendingAction(null);
       } else if (pendingAction === 'email') {
@@ -245,27 +247,27 @@ export const SettingsPage = () => {
           const response = await verifyOldEmail(otpCode);
           const token = response.changeEmailToken;
           setChangeEmailToken(token);
-          
+
           // Move to Step 2: Send OTP to new email
           await sendNewOtp(securityData.newEmail, token);
           setEmailChangeStep(2);
           setOtpCode('');
-          setOtpStatus({ type: 'success', msg: 'Verification code sent to your NEW email.' });
+          setOtpStatus({ type: 'success', msg: t('settings.verificationCodeSentNewEmail') });
           setIsSubmitting(false);
           return; // Stay in modal for step 2
         } else {
           // Step 2: Confirm new email
-          if (!changeEmailToken) throw new Error('Session token missing.');
+          if (!changeEmailToken) throw new Error(t('settings.sessionTokenMissing'));
           await confirmEmailChange(otpCode, changeEmailToken);
           setSecurityData({ ...securityData, newEmail: '' });
-          setStatus({ type: 'success', msg: 'Email updated successfully!' });
+          setStatus({ type: 'success', msg: t('settings.emailUpdated') });
           setShowOtpModal(false);
           setPendingAction(null);
         }
       } else if (pendingAction === 'delete') {
         await confirmAccountDeletion(securityData.deletePassword, otpCode);
         setSecurityData({ ...securityData, deletePassword: '' });
-        setStatus({ type: 'success', msg: 'Account deleted successfully!' });
+        setStatus({ type: 'success', msg: t('settings.accountDeleted') });
         setShowOtpModal(false);
         setPendingAction(null);
         navigate('/');
@@ -275,7 +277,7 @@ export const SettingsPage = () => {
       const message = axios.isAxiosError(err)
         ? (err.response?.data?.message ?? (typeof err.response?.data === 'string' ? err.response?.data : undefined))
         : undefined;
-      setOtpStatus({ type: 'error', msg: message || 'Invalid verification code.' });
+      setOtpStatus({ type: 'error', msg: message || t('settings.invalidVerificationCode') });
     } finally {
       setIsSubmitting(false);
     }
@@ -307,7 +309,7 @@ export const SettingsPage = () => {
   };
 
   const handleDeleteAddress = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this address?')) return;
+    if (!window.confirm(t('settings.deleteAddressConfirm'))) return;
     try {
       await addressApi.delete(id);
       fetchAddresses();
@@ -336,19 +338,19 @@ export const SettingsPage = () => {
         receiveOfferEmails: notificationSettings.receiveOfferEmails,
         notificationEmail: notificationSettings.notificationEmail || undefined
       });
-      setStatus({ type: 'success', msg: 'Notification preferences updated successfully!' });
+      setStatus({ type: 'success', msg: t('settings.notificationSettingsUpdated') });
     } catch (err) {
-      setStatus({ type: 'error', msg: 'Failed to update notification settings.' });
+      setStatus({ type: 'error', msg: t('settings.failedUpdateNotificationSettings') });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const menuItems = [
-    { id: 'profile', label: 'Profile', icon: 'fa-user' },
-    { id: 'security', label: 'Security', icon: 'fa-shield-alt' },
-    { id: 'addresses', label: 'Addresses', icon: 'fa-map-marker-alt' },
-    { id: 'notifications', label: 'Notifications', icon: 'fa-bell' },
+    { id: 'profile', label: t('settings.menuProfile'), icon: 'fa-user' },
+    { id: 'security', label: t('settings.menuSecurity'), icon: 'fa-shield-alt' },
+    { id: 'addresses', label: t('settings.menuAddresses'), icon: 'fa-map-marker-alt' },
+    { id: 'notifications', label: t('settings.menuNotifications'), icon: 'fa-bell' },
   ];
 
   if (!user) return null;
@@ -366,12 +368,12 @@ export const SettingsPage = () => {
             <div className="col-lg-6 text-white">
               <nav aria-label="breadcrumb">
                 <ol className="breadcrumb text-white-50 mb-2 small">
-                  <li className="breadcrumb-item"><a href="/" className="text-white-50 text-decoration-none">HOME</a></li>
-                  <li className="breadcrumb-item active text-white" aria-current="page">ACCOUNT</li>
+                  <li className="breadcrumb-item"><a href="/" className="text-white-50 text-decoration-none">{t('settings.breadcrumbHome')}</a></li>
+                  <li className="breadcrumb-item active text-white" aria-current="page">{t('settings.breadcrumbAccount')}</li>
                 </ol>
               </nav>
-              <h1 className="display-4 fw-bold mb-2">Settings</h1>
-              <p className="lead opacity-75">Manage your profile and security settings.</p>
+              <h1 className="display-4 fw-bold mb-2">{t('settings.pageTitle')}</h1>
+              <p className="lead opacity-75">{t('settings.pageSubtitle')}</p>
             </div>
             <div className="col-lg-6 d-none d-lg-flex justify-content-end">
                 <div className="header-icon-container">
@@ -393,7 +395,7 @@ export const SettingsPage = () => {
           <div className="col-xl-3 col-lg-4">
             <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
               <div className="card-body p-4">
-                <h6 className="text-muted small fw-bold text-uppercase mb-4">My Account</h6>
+                <h6 className="text-muted small fw-bold text-uppercase mb-4">{t('settings.myAccount')}</h6>
                 <div className="nav flex-column gap-2">
                   {menuItems.map(item => (
                     <button
@@ -414,14 +416,14 @@ export const SettingsPage = () => {
                 <div className="mt-5 p-4 rounded-4 bg-primary-subtle bg-opacity-10 border border-primary border-opacity-10">
                     <div className="d-flex align-items-center gap-2 mb-2">
                         <i className="fas fa-headphones-alt text-primary fs-4" />
-                        <span className="fw-bold text-primary">Need Help?</span>
+                        <span className="fw-bold text-primary">{t('settings.needHelp')}</span>
                     </div>
-                    <p className="small text-muted mb-3">Our support team is always ready to help you.</p>
-                    <button 
+                    <p className="small text-muted mb-3">{t('settings.needHelpCopy')}</p>
+                    <button
                       className="btn btn-link p-0 text-primary fw-bold text-decoration-none small"
                       onClick={() => navigate('/contact')}
                     >
-                        Contact Support <i className="fas fa-chevron-right ms-1 small" />
+                        {t('settings.contactSupport')} <i className="fas fa-chevron-right ms-1 small" />
                     </button>
                 </div>
               </div>
@@ -441,8 +443,8 @@ export const SettingsPage = () => {
                     >
                       <div className="d-flex align-items-center justify-content-between mb-4">
                         <div>
-                          <h4 className="fw-bold mb-1">Profile Information</h4>
-                          <p className="text-muted small mb-0">Update your personal information and manage your account details.</p>
+                          <h4 className="fw-bold mb-1">{t('settings.profileInformation')}</h4>
+                          <p className="text-muted small mb-0">{t('settings.profileInformationCopy')}</p>
                         </div>
                         <div className="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style={{ width: 50, height: 50 }}>
                           <i className="fas fa-user-circle fs-3" />
@@ -458,40 +460,40 @@ export const SettingsPage = () => {
                       <form onSubmit={handleProfileSubmit}>
                         <div className="row g-4">
                           <div className="col-md-6">
-                            <label className="form-label small fw-bold text-muted">Full Name</label>
-                            <input 
-                              type="text" 
-                              className="form-control form-control-lg bg-light border-0" 
+                            <label className="form-label small fw-bold text-muted">{t('settings.fullName')}</label>
+                            <input
+                              type="text"
+                              className="form-control form-control-lg bg-light border-0"
                               value={profileData.fullName}
                               onChange={(e) => setProfileData({...profileData, fullName: e.target.value})}
                               required
                             />
                           </div>
                           <div className="col-md-6">
-                            <label className="form-label small fw-bold text-muted">Email Address</label>
-                            <input 
-                              type="email" 
-                              className="form-control form-control-lg bg-light border-0" 
+                            <label className="form-label small fw-bold text-muted">{t('settings.emailAddress')}</label>
+                            <input
+                              type="email"
+                              className="form-control form-control-lg bg-light border-0"
                               value={user.email}
                               disabled
                             />
                           </div>
                           <div className="col-md-6">
-                            <label className="form-label small fw-bold text-muted">Phone Number</label>
-                            <input 
-                              type="tel" 
-                              className={`form-control form-control-lg bg-light border-0 ${profileData.phoneNumber && !phoneRegex.test(profileData.phoneNumber) ? 'is-invalid' : ''}`} 
+                            <label className="form-label small fw-bold text-muted">{t('settings.phoneNumber')}</label>
+                            <input
+                              type="tel"
+                              className={`form-control form-control-lg bg-light border-0 ${profileData.phoneNumber && !phoneRegex.test(profileData.phoneNumber) ? 'is-invalid' : ''}`}
                               value={profileData.phoneNumber}
                               onChange={(e) => setProfileData({...profileData, phoneNumber: e.target.value})}
-                              placeholder="01XXXXXXXXX"
+                              placeholder={t('settings.phoneNumberPlaceholder')}
                             />
-                            <div className="invalid-feedback">Please enter a valid Egyptian phone number.</div>
+                            <div className="invalid-feedback">{t('settings.phoneNumberInvalid')}</div>
                           </div>
                           <div className="col-md-6">
-                            <label className="form-label small fw-bold text-muted">Date of Birth</label>
-                            <input 
-                              type="date" 
-                              className="form-control form-control-lg bg-light border-0" 
+                            <label className="form-label small fw-bold text-muted">{t('settings.dateOfBirth')}</label>
+                            <input
+                              type="date"
+                              className="form-control form-control-lg bg-light border-0"
                               value={profileData.dob}
                               onChange={(e) => setProfileData({...profileData, dob: e.target.value})}
                             />
@@ -499,11 +501,11 @@ export const SettingsPage = () => {
                           <div className="col-12 mt-5">
                             <div className="p-4 rounded-4 bg-light border border-dashed text-center mb-4">
                                <i className="fas fa-map-marker-alt text-primary mb-2 d-block fs-4" />
-                               <p className="small text-muted mb-0">Manage your shipping addresses in the <strong>Addresses</strong> tab for multiple locations and default selection.</p>
+                               <p className="small text-muted mb-0">{t('settings.manageAddressesHintPrefix')} <strong>{t('settings.manageAddressesHintTab')}</strong> {t('settings.manageAddressesHintSuffix')}</p>
                             </div>
                             <button type="submit" className="btn btn-primary btn-lg px-4 d-flex align-items-center gap-2" disabled={isSubmitting}>
                               <i className="fas fa-edit" />
-                              {isSubmitting ? 'Saving...' : 'Update Personal Info'}
+                              {isSubmitting ? t('settings.saving') : t('settings.updatePersonalInfo')}
                             </button>
                           </div>
                         </div>
@@ -520,8 +522,8 @@ export const SettingsPage = () => {
                     >
                       <div className="d-flex align-items-center justify-content-between mb-4">
                         <div>
-                          <h4 className="fw-bold mb-1">Security & Login</h4>
-                          <p className="text-muted small mb-0">Manage your password, email, and two-factor authentication.</p>
+                          <h4 className="fw-bold mb-1">{t('settings.securityLogin')}</h4>
+                          <p className="text-muted small mb-0">{t('settings.securityLoginCopy')}</p>
                         </div>
                         <div className="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center" style={{ width: 50, height: 50 }}>
                           <i className="fas fa-shield-alt fs-3" />
@@ -535,24 +537,24 @@ export const SettingsPage = () => {
                       )}
 
                       <div className="security-section mb-5 p-4 rounded-4 bg-light">
-                        <h6 className="fw-bold mb-3">Change Email Address</h6>
+                        <h6 className="fw-bold mb-3">{t('settings.changeEmailAddress')}</h6>
                         <div className="row g-3">
                           <div className="col-md-8">
-                            <input 
-                              type="email" 
-                              className="form-control form-control-lg border-0 shadow-sm" 
-                              placeholder="New Email Address"
+                            <input
+                              type="email"
+                              className="form-control form-control-lg border-0 shadow-sm"
+                              placeholder={t('settings.newEmailAddress')}
                               value={securityData.newEmail}
                               onChange={(e) => setSecurityData({...securityData, newEmail: e.target.value})}
                             />
                           </div>
                           <div className="col-md-4">
-                            <button 
+                            <button
                               className="btn btn-primary btn-lg w-100 shadow-sm"
                               onClick={() => handleSecurityRequest('email')}
                               disabled={isSubmitting}
                             >
-                              Update Email
+                              {t('settings.updateEmail')}
                             </button>
                           </div>
                         </div>
@@ -560,49 +562,49 @@ export const SettingsPage = () => {
 
                       <div className="security-section mb-5 p-4 rounded-4 bg-light">
                         <div className="d-flex align-items-center justify-content-between mb-3">
-                            <h6 className="fw-bold mb-0">Two-Factor Authentication</h6>
+                            <h6 className="fw-bold mb-0">{t('settings.twoFactorAuthentication')}</h6>
                             <span className={`badge ${twoFactorEnabled ? 'bg-success' : 'bg-secondary'}`}>
-                                {twoFactorEnabled ? 'Active' : 'Inactive'}
+                                {twoFactorEnabled ? t('settings.active') : t('settings.inactive')}
                             </span>
                         </div>
-                        <p className="small text-muted mb-4">Protect your account with an extra layer of security. We'll send a code to your email when you log in.</p>
+                        <p className="small text-muted mb-4">{t('settings.twoFactorCopy')}</p>
                         <button
                           className={`btn btn-${twoFactorEnabled ? 'outline-danger' : 'primary'} btn-lg px-4`}
                           onClick={handleToggleTwoFactor}
                           disabled={isSubmitting}
                         >
-                          {twoFactorEnabled ? 'Disable 2FA' : 'Enable 2FA'}
+                          {twoFactorEnabled ? t('settings.disable2FA') : t('settings.enable2FA')}
                         </button>
                       </div>
 
                       <div className="security-section p-4 rounded-4 bg-light">
-                        <h6 className="fw-bold mb-3">Update Password</h6>
+                        <h6 className="fw-bold mb-3">{t('settings.updatePassword')}</h6>
                         <div className="row g-4">
                           <div className="col-md-6">
-                            <label className="form-label small text-muted">New Password</label>
-                            <input 
-                              type="password" 
-                              className="form-control form-control-lg border-0 shadow-sm" 
+                            <label className="form-label small text-muted">{t('settings.newPassword')}</label>
+                            <input
+                              type="password"
+                              className="form-control form-control-lg border-0 shadow-sm"
                               value={securityData.newPassword}
                               onChange={(e) => setSecurityData({...securityData, newPassword: e.target.value})}
                             />
                           </div>
                           <div className="col-md-6">
-                            <label className="form-label small text-muted">Confirm Password</label>
-                            <input 
-                              type="password" 
-                              className="form-control form-control-lg border-0 shadow-sm" 
+                            <label className="form-label small text-muted">{t('settings.confirmPassword')}</label>
+                            <input
+                              type="password"
+                              className="form-control form-control-lg border-0 shadow-sm"
                               value={securityData.confirmPassword}
                               onChange={(e) => setSecurityData({...securityData, confirmPassword: e.target.value})}
                             />
                           </div>
                           <div className="col-12 mt-4">
-                            <button 
+                            <button
                               className="btn btn-primary btn-lg px-5 shadow-sm"
                               onClick={() => handleSecurityRequest('password')}
                               disabled={isSubmitting}
                             >
-                              Save New Password
+                              {t('settings.saveNewPassword')}
                             </button>
                           </div>
                         </div>
@@ -610,27 +612,27 @@ export const SettingsPage = () => {
 
                       <div className="security-section p-4 rounded-4 bg-light mt-4 border border-danger border-opacity-25">
                         <div className="d-flex align-items-center justify-content-between mb-3">
-                            <h6 className="fw-bold text-danger mb-0">Delete Account</h6>
+                            <h6 className="fw-bold text-danger mb-0">{t('settings.deleteAccount')}</h6>
                             <i className="fas fa-exclamation-triangle text-danger opacity-75" />
                         </div>
-                        <p className="small text-muted mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+                        <p className="small text-muted mb-4">{t('settings.deleteAccountCopy')}</p>
                         <div className="row g-4">
                           <div className="col-md-8">
-                            <input 
-                              type="password" 
-                              className="form-control form-control-lg border-danger shadow-sm" 
-                              placeholder="Enter your password to confirm"
+                            <input
+                              type="password"
+                              className="form-control form-control-lg border-danger shadow-sm"
+                              placeholder={t('settings.deleteAccountPlaceholder')}
                               value={securityData.deletePassword}
                               onChange={(e) => setSecurityData({...securityData, deletePassword: e.target.value})}
                             />
                           </div>
                           <div className="col-md-4">
-                            <button 
+                            <button
                               className="btn btn-outline-danger btn-lg w-100 shadow-sm"
                               onClick={() => handleSecurityRequest('delete')}
                               disabled={isSubmitting}
                             >
-                              Delete Account
+                              {t('settings.deleteAccount')}
                             </button>
                           </div>
                         </div>
@@ -647,10 +649,10 @@ export const SettingsPage = () => {
                     >
                       <div className="d-flex align-items-center justify-content-between mb-4">
                         <div>
-                          <h4 className="fw-bold mb-1">My Addresses</h4>
-                          <p className="text-muted small mb-0">Manage your shipping addresses and choose a default.</p>
+                          <h4 className="fw-bold mb-1">{t('settings.myAddresses')}</h4>
+                          <p className="text-muted small mb-0">{t('settings.myAddressesCopy')}</p>
                         </div>
-                        <button 
+                        <button
                           className="btn btn-primary btn-sm rounded-3 px-3"
                           onClick={() => {
                             setEditingAddress(null);
@@ -658,7 +660,7 @@ export const SettingsPage = () => {
                             setShowAddressModal(true);
                           }}
                         >
-                          <i className="fas fa-plus me-2" />Add New
+                          <i className="fas fa-plus me-2" />{t('settings.addNew')}
                         </button>
                       </div>
 
@@ -666,7 +668,7 @@ export const SettingsPage = () => {
                         {addresses.length === 0 ? (
                           <div className="col-12 text-center py-5 text-muted">
                             <i className="fas fa-map-marker-alt fs-1 opacity-25 mb-3" />
-                            <p>No addresses found. Add your first shipping address!</p>
+                            <p>{t('settings.noAddressesFound')}</p>
                           </div>
                         ) : (
                           addresses.map(addr => (
@@ -677,7 +679,7 @@ export const SettingsPage = () => {
                                     <div>
                                       <div className="d-flex align-items-center gap-2 mb-1">
                                         <h6 className="fw-bold mb-0">{addr.street}</h6>
-                                        {addr.isDefault && <span className="badge bg-primary small">Shipping Address</span>}
+                                        {addr.isDefault && <span className="badge bg-primary small">{t('settings.shippingAddressBadge')}</span>}
                                       </div>
                                       <p className="text-muted small mb-0">{addr.city}, {addr.state} {addr.zipCode}</p>
                                       <p className="text-muted small mb-0">{addr.country}</p>
@@ -685,7 +687,7 @@ export const SettingsPage = () => {
                                     <div className="d-flex gap-2">
                                       {!addr.isDefault && (
                                         <button className="btn btn-sm btn-outline-primary" onClick={() => handleSetDefaultAddress(addr.id)}>
-                                          Ship to this address
+                                          {t('settings.shipToThisAddress')}
                                         </button>
                                       )}
                                       <button className="btn btn-sm btn-light" onClick={() => {
@@ -717,9 +719,9 @@ export const SettingsPage = () => {
                       className="text-center py-5"
                     >
                       <i className="fas fa-tools fs-1 text-muted opacity-25 mb-3" />
-                      <h4 className="text-muted">Content for {activeTab} coming soon</h4>
-                      <p className="text-muted-light small">We are working on bringing this functionality to the new design.</p>
-                      <button className="btn btn-sm btn-outline-primary mt-3" onClick={() => setActiveTab('profile')}>Back to Profile</button>
+                      <h4 className="text-muted">{t('settings.comingSoonHeading', { tab: activeTab })}</h4>
+                      <p className="text-muted-light small">{t('settings.comingSoonCopy')}</p>
+                      <button className="btn btn-sm btn-outline-primary mt-3" onClick={() => setActiveTab('profile')}>{t('settings.backToProfile')}</button>
                     </motion.div>
                   )}
 
@@ -732,8 +734,8 @@ export const SettingsPage = () => {
                     >
                       <div className="d-flex align-items-center justify-content-between mb-4">
                         <div>
-                          <h4 className="fw-bold mb-1">Notification Preferences</h4>
-                          <p className="text-muted small mb-0">Control how and when we contact you via email.</p>
+                          <h4 className="fw-bold mb-1">{t('settings.notificationPreferences')}</h4>
+                          <p className="text-muted small mb-0">{t('settings.notificationPreferencesCopy')}</p>
                         </div>
                         <div className="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center" style={{ width: 50, height: 50 }}>
                           <i className="fas fa-envelope-open-text fs-3" />
@@ -749,37 +751,37 @@ export const SettingsPage = () => {
                       <form onSubmit={handleNotificationSubmit}>
                         <div className="card border-0 bg-light rounded-4 mb-4">
                           <div className="card-body p-4">
-                            <h6 className="fw-bold mb-4">Email Preferences</h6>
-                            
+                            <h6 className="fw-bold mb-4">{t('settings.emailPreferences')}</h6>
+
                             <div className="d-flex justify-content-between align-items-center mb-4">
                               <div>
-                                <h6 className="mb-1 fw-semibold text-dark">Support Responses</h6>
-                                <p className="small text-muted mb-0">Receive emails when an agent replies to your support ticket.</p>
+                                <h6 className="mb-1 fw-semibold text-dark">{t('settings.supportResponses')}</h6>
+                                <p className="small text-muted mb-0">{t('settings.supportResponsesCopy')}</p>
                               </div>
                               <div className="form-check form-switch">
-                                <input 
-                                  className="form-check-input" 
-                                  type="checkbox" 
-                                  role="switch" 
+                                <input
+                                  className="form-check-input"
+                                  type="checkbox"
+                                  role="switch"
                                   style={{ width: '40px', height: '20px', cursor: 'pointer' }}
                                   checked={notificationSettings.receiveSupportEmails}
                                   onChange={(e) => setNotificationSettings({...notificationSettings, receiveSupportEmails: e.target.checked})}
                                 />
                               </div>
                             </div>
-                            
+
                             <hr className="my-4 text-muted opacity-25" />
-                            
+
                             <div className="d-flex justify-content-between align-items-center">
                               <div>
-                                <h6 className="mb-1 fw-semibold text-dark">Offers and Promotions</h6>
-                                <p className="small text-muted mb-0">Receive updates about the latest deals and exclusive promo codes.</p>
+                                <h6 className="mb-1 fw-semibold text-dark">{t('settings.offersAndPromotions')}</h6>
+                                <p className="small text-muted mb-0">{t('settings.offersAndPromotionsCopy')}</p>
                               </div>
                               <div className="form-check form-switch">
-                                <input 
-                                  className="form-check-input" 
-                                  type="checkbox" 
-                                  role="switch" 
+                                <input
+                                  className="form-check-input"
+                                  type="checkbox"
+                                  role="switch"
                                   style={{ width: '40px', height: '20px', cursor: 'pointer' }}
                                   checked={notificationSettings.receiveOfferEmails}
                                   onChange={(e) => setNotificationSettings({...notificationSettings, receiveOfferEmails: e.target.checked})}
@@ -788,17 +790,17 @@ export const SettingsPage = () => {
                             </div>
                           </div>
                         </div>
-                        
+
                         <div className="card border-0 bg-light rounded-4 mb-4">
                           <div className="card-body p-4">
-                            <h6 className="fw-bold mb-3">Notification Email</h6>
-                            <p className="small text-muted mb-4">Send my notifications to this email address instead of my primary account email.</p>
-                            
+                            <h6 className="fw-bold mb-3">{t('settings.notificationEmail')}</h6>
+                            <p className="small text-muted mb-4">{t('settings.notificationEmailCopy')}</p>
+
                             <div>
-                              <input 
-                                type="email" 
-                                className="form-control form-control-lg border-0 shadow-sm" 
-                                placeholder="Alternative email address (optional)"
+                              <input
+                                type="email"
+                                className="form-control form-control-lg border-0 shadow-sm"
+                                placeholder={t('settings.notificationEmailPlaceholder')}
                                 value={notificationSettings.notificationEmail}
                                 onChange={(e) => setNotificationSettings({...notificationSettings, notificationEmail: e.target.value})}
                               />
@@ -808,7 +810,7 @@ export const SettingsPage = () => {
 
                         <button type="submit" className="btn btn-primary btn-lg px-5 shadow-sm d-flex align-items-center gap-2" disabled={isSubmitting}>
                           <i className="fas fa-save" />
-                          {isSubmitting ? 'Saving Preferences...' : 'Save Preferences'}
+                          {isSubmitting ? t('settings.savingPreferences') : t('settings.savePreferences')}
                         </button>
                       </form>
                     </motion.div>
@@ -822,21 +824,21 @@ export const SettingsPage = () => {
             <div className="card border-0 shadow-sm rounded-4 mb-4">
               <div className="card-body p-4">
                 <div className="d-flex align-items-center justify-content-between mb-4">
-                    <h6 className="fw-bold mb-0">Quick Shortcuts</h6>
+                    <h6 className="fw-bold mb-0">{t('settings.quickShortcuts')}</h6>
                     <i className="fas fa-th text-muted-light small" />
                 </div>
                 <div className="d-flex flex-column gap-3">
                     <button className="btn btn-light border-0 p-3 text-start d-flex align-items-center justify-content-between rounded-3" onClick={() => navigate('/orders')}>
                         <div className="d-flex align-items-center gap-3">
                             <i className="fas fa-shopping-bag text-primary" />
-                            <span className="fw-semibold small">My Orders</span>
+                            <span className="fw-semibold small">{t('settings.myOrders')}</span>
                         </div>
                         <i className="fas fa-chevron-right small text-muted-light" />
                     </button>
                     <button className="btn btn-light border-0 p-3 text-start d-flex align-items-center justify-content-between rounded-3" onClick={() => navigate('/profile')}>
                         <div className="d-flex align-items-center gap-3">
                             <i className="fas fa-heart text-primary" />
-                            <span className="fw-semibold small">Wishlist</span>
+                            <span className="fw-semibold small">{t('settings.wishlist')}</span>
                         </div>
                         <i className="fas fa-chevron-right small text-muted-light" />
                     </button>
@@ -847,13 +849,13 @@ export const SettingsPage = () => {
             <div className="card border-0 shadow-sm rounded-4 bg-white">
               <div className="card-body p-4">
                 <div className="d-flex align-items-center justify-content-between mb-3">
-                    <h6 className="fw-bold mb-0">Account Security</h6>
+                    <h6 className="fw-bold mb-0">{t('settings.accountSecurity')}</h6>
                     <i className="fas fa-shield-alt text-danger opacity-50 small" />
                 </div>
-                <p className="small text-muted mb-4">Keep your account secure. We recommend using a strong password and enabling two-factor authentication.</p>
+                <p className="small text-muted mb-4">{t('settings.accountSecurityCopy')}</p>
                 <button className="btn btn-danger btn-lg w-100 d-flex align-items-center justify-content-center gap-2 rounded-3 py-3" onClick={handleLogout}>
                     <i className="fas fa-sign-out-alt" />
-                    <span className="fw-bold">Logout Account</span>
+                    <span className="fw-bold">{t('settings.logoutAccount')}</span>
                 </button>
               </div>
             </div>
@@ -886,20 +888,20 @@ export const SettingsPage = () => {
               <i className="fas fa-shield-alt fs-1" />
             </span>
             <h3 className="fw-bold">
-              {pendingAction === 'email' 
-                ? (emailChangeStep === 1 ? 'Verify Current Email' : 'Verify New Email')
+              {pendingAction === 'email'
+                ? (emailChangeStep === 1 ? t('settings.verifyCurrentEmail') : t('settings.verifyNewEmail'))
                 : pendingAction === 'delete'
-                ? 'Confirm Account Deletion'
-                : 'Security Verification'}
+                ? t('settings.confirmAccountDeletion')
+                : t('settings.securityVerification')}
             </h3>
             <p className="text-muted">
               {pendingAction === 'email'
-                ? (emailChangeStep === 1 
-                    ? 'Please enter the code sent to your current email to prove ownership.' 
-                    : `Now enter the code sent to ${securityData.newEmail} to confirm the change.`)
+                ? (emailChangeStep === 1
+                    ? t('settings.verifyCurrentEmailCopy')
+                    : t('settings.verifyNewEmailCopy', { email: securityData.newEmail }))
                 : pendingAction === 'delete'
-                ? 'To delete your account, please enter the 6-digit verification code we just sent to your email.'
-                : 'For your protection, please enter the 6-digit code sent to your email.'}
+                ? t('settings.confirmAccountDeletionCopy')
+                : t('settings.securityVerificationCopy')}
             </p>
           </div>
           <form onSubmit={handleVerifyOtp}>
@@ -909,10 +911,10 @@ export const SettingsPage = () => {
               </div>
             )}
             <div className="mb-4">
-              <input 
-                type="text" 
-                className="form-control form-control-lg text-center fw-bold fs-2 letter-spacing-lg" 
-                placeholder="000000"
+              <input
+                type="text"
+                className="form-control form-control-lg text-center fw-bold fs-2 letter-spacing-lg"
+                placeholder={t('settings.otpPlaceholder')}
                 maxLength={6}
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value)}
@@ -922,11 +924,11 @@ export const SettingsPage = () => {
             </div>
             <div className="d-grid gap-2">
               <button className="btn btn-primary btn-lg" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Verifying...' : 'Confirm Action'}
+                {isSubmitting ? t('settings.verifying') : t('settings.confirmAction')}
               </button>
               <div className="text-center py-2">
                 <button type="button" className="btn btn-link btn-sm text-decoration-none" onClick={handleResendOTP} disabled={resendTimer > 0}>
-                  {resendTimer > 0 ? `Resend Code in ${resendTimer}s` : 'Resend Verification Code'}
+                  {resendTimer > 0 ? t('settings.resendCodeIn', { seconds: resendTimer }) : t('settings.resendVerificationCode')}
                 </button>
               </div>
               <button type="button" className="btn btn-link text-muted text-decoration-none" onClick={() => {
@@ -934,7 +936,7 @@ export const SettingsPage = () => {
                 setOtpCode('');
                 setOtpStatus(null);
                 setPendingAction(null);
-              }}>Cancel Request</button>
+              }}>{t('settings.cancelRequest')}</button>
             </div>
           </form>
         </Modal.Body>
@@ -943,76 +945,76 @@ export const SettingsPage = () => {
       {/* Address Modal */}
       <Modal show={showAddressModal} onHide={() => setShowAddressModal(false)} centered className="address-modal">
         <Modal.Header closeButton className="border-0 p-4 pb-0">
-          <Modal.Title className="fw-bold">{editingAddress ? 'Edit Address' : 'Add New Address'}</Modal.Title>
+          <Modal.Title className="fw-bold">{editingAddress ? t('settings.editAddress') : t('settings.addNewAddress')}</Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-4">
           <form onSubmit={handleAddressSubmit}>
             <div className="row g-3">
               <div className="col-12">
-                <label className="form-label small fw-bold">Street Address</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
+                <label className="form-label small fw-bold">{t('settings.streetAddress')}</label>
+                <input
+                  type="text"
+                  className="form-control"
                   value={addressFormData.street}
                   onChange={(e) => setAddressFormData({...addressFormData, street: e.target.value})}
                   required
                 />
               </div>
               <div className="col-md-6">
-                <label className="form-label small fw-bold">City</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
+                <label className="form-label small fw-bold">{t('settings.city')}</label>
+                <input
+                  type="text"
+                  className="form-control"
                   value={addressFormData.city}
                   onChange={(e) => setAddressFormData({...addressFormData, city: e.target.value})}
                   required
                 />
               </div>
               <div className="col-md-6">
-                <label className="form-label small fw-bold">State / Province</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
+                <label className="form-label small fw-bold">{t('settings.stateProvince')}</label>
+                <input
+                  type="text"
+                  className="form-control"
                   value={addressFormData.state}
                   onChange={(e) => setAddressFormData({...addressFormData, state: e.target.value})}
                 />
               </div>
               <div className="col-md-6">
-                <label className="form-label small fw-bold">Zip / Postal Code</label>
-                <input 
-                  type="text" 
-                  className="form-control" 
+                <label className="form-label small fw-bold">{t('settings.zipPostalCode')}</label>
+                <input
+                  type="text"
+                  className="form-control"
                   value={addressFormData.zipCode}
                   onChange={(e) => setAddressFormData({...addressFormData, zipCode: e.target.value})}
                 />
               </div>
               <div className="col-md-6">
-                <label className="form-label small fw-bold">Country</label>
-                <select 
-                  className="form-select" 
+                <label className="form-label small fw-bold">{t('settings.country')}</label>
+                <select
+                  className="form-select"
                   value={addressFormData.country}
                   onChange={(e) => setAddressFormData({...addressFormData, country: e.target.value})}
                 >
-                  <option value="Egypt">Egypt</option>
-                  <option value="Saudi Arabia">Saudi Arabia</option>
-                  <option value="UAE">UAE</option>
+                  <option value="Egypt">{t('settings.countryEgypt')}</option>
+                  <option value="Saudi Arabia">{t('settings.countrySaudiArabia')}</option>
+                  <option value="UAE">{t('settings.countryUAE')}</option>
                 </select>
               </div>
               <div className="col-12">
                 <div className="form-check">
-                  <input 
-                    className="form-check-input" 
-                    type="checkbox" 
-                    id="isDefault" 
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    id="isDefault"
                     checked={addressFormData.isDefault}
                     onChange={(e) => setAddressFormData({...addressFormData, isDefault: e.target.checked})}
                   />
-                  <label className="form-check-label" htmlFor="isDefault">Set as primary shipping address</label>
+                  <label className="form-check-label" htmlFor="isDefault">{t('settings.setAsPrimaryAddress')}</label>
                 </div>
               </div>
               <div className="col-12 mt-4">
                 <button type="submit" className="btn btn-primary w-100 btn-lg" disabled={isSubmitting}>
-                  {isSubmitting ? 'Saving...' : 'Save Address'}
+                  {isSubmitting ? t('settings.savingAddress') : t('settings.saveAddress')}
                 </button>
               </div>
             </div>

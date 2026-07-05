@@ -1,36 +1,14 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import { LoginPayload } from '../../types';
 import { GoogleAuthButton } from '../../components/common/GoogleAuthButton';
 import './LoginPage.css';
 
-const features = [
-  {
-    icon: 'fas fa-chart-line',
-    title: 'Real-time analytics & insights',
-    description: 'Track performance and make data-driven decisions.',
-  },
-  {
-    icon: 'fas fa-box-open',
-    title: 'Seamless order management',
-    description: 'Process orders, manage inventory, and ship faster.',
-  },
-  {
-    icon: 'fas fa-users',
-    title: 'Customer relationship tools',
-    description: 'Build stronger relationships and boost loyalty.',
-  },
-];
-
-const stats = [
-  { value: '10K+', label: 'Products' },
-  { value: '25K+', label: 'Happy Customers' },
-  { value: '99.9%', label: 'Uptime' },
-];
-
 export const LoginPage = () => {
+  const { t } = useTranslation();
   const { login, googleLogin, verify2FA, resend2FA } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -43,6 +21,30 @@ export const LoginPage = () => {
   const [resendTimer, setResendTimer] = useState(0);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
+
+  const features = [
+    {
+      icon: 'fas fa-chart-line',
+      title: t('auth.loginFeature1Title'),
+      description: t('auth.loginFeature1Desc'),
+    },
+    {
+      icon: 'fas fa-box-open',
+      title: t('auth.loginFeature2Title'),
+      description: t('auth.loginFeature2Desc'),
+    },
+    {
+      icon: 'fas fa-users',
+      title: t('auth.loginFeature3Title'),
+      description: t('auth.loginFeature3Desc'),
+    },
+  ];
+
+  const stats = [
+    { value: '10K+', label: t('auth.statProducts') },
+    { value: '25K+', label: t('auth.statCustomers') },
+    { value: '99.9%', label: t('auth.statUptime') },
+  ];
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -60,7 +62,7 @@ export const LoginPage = () => {
       await resend2FA(formState.email);
       setResendTimer(60);
     } catch (err) {
-      setError('Failed to resend code. Please try again.');
+      setError(t('auth.resendFailed'));
     }
   };
 
@@ -88,7 +90,7 @@ export const LoginPage = () => {
     } catch (err: any) {
       console.error(err);
       const serverMessage = err.response?.data?.message || err.response?.data?.errors || err.message;
-      setError(typeof serverMessage === 'string' ? serverMessage : 'Invalid credentials. Please try again.');
+      setError(typeof serverMessage === 'string' ? serverMessage : t('auth.invalidCredentials'));
       setFailedAttempts((prev) => prev + 1);
     } finally {
       setIsSubmitting(false);
@@ -110,7 +112,7 @@ export const LoginPage = () => {
     } catch (err: any) {
       console.error(err);
       const serverMessage = err.response?.data?.message || err.response?.data?.errors || err.message;
-      setError(typeof serverMessage === 'string' ? serverMessage : 'Invalid or expired verification code.');
+      setError(typeof serverMessage === 'string' ? serverMessage : t('auth.invalidOtp'));
     } finally {
       setIsSubmitting(false);
     }
@@ -126,7 +128,7 @@ export const LoginPage = () => {
     } catch (err: any) {
       console.error(err);
       const serverMessage = err.response?.data?.message || err.response?.data?.errors || err.message;
-      setError(typeof serverMessage === 'string' ? serverMessage : 'Google Sign-In failed. Please try again.');
+      setError(typeof serverMessage === 'string' ? serverMessage : t('auth.googleSignInFailed'));
     } finally {
       setIsGoogleSubmitting(false);
     }
@@ -138,7 +140,7 @@ export const LoginPage = () => {
       <div className="mk-login-orb mk-login-orb--violet" aria-hidden="true" />
       <div className="mk-login-orb mk-login-orb--blue" aria-hidden="true" />
 
-      <section className="mk-login-hero" aria-label="About Markety">
+      <section className="mk-login-hero" aria-label={t('auth.aboutMarkety')}>
         <header className="mk-login-brand">
           <span className="mk-login-brand__mark" aria-hidden="true">
             <img className="mk-login-logo-image" src="/Marketylogo.jpeg" alt="" />
@@ -152,14 +154,13 @@ export const LoginPage = () => {
         <div className="mk-login-hero__intro">
           <span className="mk-login-eyebrow">
             <i className="fas fa-bolt" aria-hidden="true" />
-            Commerce, reimagined
+            {t('auth.commerceReimagined')}
           </span>
           <h1>
-            Welcome to <span>Markety</span>
+            {t('auth.welcomeTo')} <span>Markety</span>
           </h1>
           <p>
-            Your all-in-one e-commerce platform. Manage products, fulfill orders, and grow your business — all from
-            one powerful dashboard.
+            {t('auth.loginHeroCopy')}
           </p>
         </div>
 
@@ -241,7 +242,7 @@ export const LoginPage = () => {
           </div>
         </div>
 
-        <div className="mk-login-stats" aria-label="Markety platform statistics">
+        <div className="mk-login-stats" aria-label={t('auth.platformStats')}>
           {stats.map((stat) => (
             <div key={stat.label}>
               <strong>{stat.value}</strong>
@@ -269,11 +270,11 @@ export const LoginPage = () => {
             >
               <img className="mk-login-logo-image" src="/Marketylogo.jpeg" alt="Markety" />
             </motion.div>
-            <h2>{requires2FA ? 'Verify your identity' : 'Sign in to continue'}</h2>
+            <h2>{requires2FA ? t('auth.verifyIdentity') : t('auth.signInToContinue')}</h2>
             <p>
               {requires2FA
-                ? `Enter the 6-digit security code sent to ${formState.email}.`
-                : 'Access your Markety account and start shopping.'}
+                ? t('auth.verifyIdentityCopy', { email: formState.email })
+                : t('auth.signInCopy')}
             </p>
           </header>
 
@@ -287,7 +288,7 @@ export const LoginPage = () => {
           {!requires2FA ? (
             <form className="mk-login-form" onSubmit={handleSubmit}>
               <div className="mk-login-field">
-                <label htmlFor="login-email">Email</label>
+                <label htmlFor="login-email">{t('auth.email')}</label>
                 <div className="mk-login-input">
                   <i className="far fa-envelope" aria-hidden="true" />
                   <input
@@ -303,13 +304,13 @@ export const LoginPage = () => {
               </div>
 
               <div className="mk-login-field">
-                <label htmlFor="login-password">Password</label>
+                <label htmlFor="login-password">{t('auth.password')}</label>
                 <div className="mk-login-input">
                   <i className="fas fa-lock" aria-hidden="true" />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
+                    placeholder={t('auth.enterPassword')}
                     autoComplete="current-password"
                     value={formState.password}
                     onChange={(event) => setFormState((prev) => ({ ...prev, password: event.target.value }))}
@@ -319,7 +320,7 @@ export const LoginPage = () => {
                     type="button"
                     className="mk-login-password-toggle"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     aria-pressed={showPassword}
                   >
                     <i className={showPassword ? 'far fa-eye-slash' : 'far fa-eye'} aria-hidden="true" />
@@ -338,15 +339,15 @@ export const LoginPage = () => {
                     }
                   />
                   <span aria-hidden="true"><i className="fas fa-check" /></span>
-                  Remember me
+                  {t('auth.rememberMe')}
                 </label>
-                <Link to="/forgot-password">Forgot password?</Link>
+                <Link to="/forgot-password">{t('auth.forgotPassword')}</Link>
               </div>
 
               {failedAttempts > 1 && (
                 <p className="mk-login-security-note">
                   <i className="fas fa-shield-alt" aria-hidden="true" />
-                  Check your credentials carefully before trying again.
+                  {t('auth.securityNote')}
                 </p>
               )}
 
@@ -354,11 +355,11 @@ export const LoginPage = () => {
                 {isSubmitting ? (
                   <>
                     <span className="mk-login-spinner" aria-hidden="true" />
-                    Signing in…
+                    {t('auth.signingIn')}
                   </>
                 ) : (
                   <>
-                    <span>Sign In</span>
+                    <span>{t('auth.signIn')}</span>
                     <i className="fas fa-arrow-right" aria-hidden="true" />
                   </>
                 )}
@@ -372,7 +373,7 @@ export const LoginPage = () => {
               animate={{ opacity: 1, x: 0 }}
             >
               <div className="mk-login-field">
-                <label htmlFor="login-otp">Verification code</label>
+                <label htmlFor="login-otp">{t('auth.verificationCode')}</label>
                 <div className="mk-login-input mk-login-input--otp">
                   <i className="fas fa-key" aria-hidden="true" />
                   <input
@@ -394,11 +395,11 @@ export const LoginPage = () => {
                 {isSubmitting ? (
                   <>
                     <span className="mk-login-spinner" aria-hidden="true" />
-                    Verifying…
+                    {t('auth.verifying')}
                   </>
                 ) : (
                   <>
-                    <span>Verify & Sign In</span>
+                    <span>{t('auth.verifySignIn')}</span>
                     <i className="fas fa-arrow-right" aria-hidden="true" />
                   </>
                 )}
@@ -410,7 +411,7 @@ export const LoginPage = () => {
                 onClick={handleResendOTP}
                 disabled={resendTimer > 0}
               >
-                {resendTimer > 0 ? `Resend code in ${resendTimer}s` : 'Resend verification code'}
+                {resendTimer > 0 ? t('auth.resendCodeIn', { seconds: resendTimer }) : t('common.resendCode')}
               </button>
 
               <button
@@ -423,15 +424,15 @@ export const LoginPage = () => {
                 }}
               >
                 <i className="fas fa-arrow-left" aria-hidden="true" />
-                Back to sign in
+                {t('auth.backToSignIn')}
               </button>
             </motion.form>
           )}
 
           {!requires2FA && (
             <>
-              <div className="mk-login-divider"><span>or continue with</span></div>
-              <div className="mk-login-socials mk-signin-socials" aria-label="Social sign-in options">
+              <div className="mk-login-divider"><span>{t('auth.orContinueWith')}</span></div>
+              <div className="mk-login-socials mk-signin-socials" aria-label={t('auth.socialSignInOptions')}>
                 <GoogleAuthButton
                   mode="signin"
                   onCredential={handleGoogleCredential}
@@ -442,12 +443,12 @@ export const LoginPage = () => {
           )}
 
           <p className="mk-login-register">
-            New to Markety? <Link to="/register">Create an account</Link>
+            {t('auth.newToMarkety')} <Link to="/register">{t('auth.createAccountLink')}</Link>
           </p>
 
           <div className="mk-login-trust">
-            <span><i className="fas fa-lock" aria-hidden="true" /> SSL secured</span>
-            <span><i className="fas fa-shield-alt" aria-hidden="true" /> Privacy protected</span>
+            <span><i className="fas fa-lock" aria-hidden="true" /> {t('auth.sslSecured')}</span>
+            <span><i className="fas fa-shield-alt" aria-hidden="true" /> {t('auth.privacyProtected')}</span>
           </div>
         </motion.div>
       </section>

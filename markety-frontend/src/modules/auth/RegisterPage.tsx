@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { AxiosError } from 'axios';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../hooks/useAuth';
@@ -18,30 +19,8 @@ const defaultForm: RegisterPayload = {
   role: 'Customer',
 };
 
-const registerFeatures = [
-  {
-    icon: 'fas fa-tag',
-    title: 'Exclusive deals',
-    description: 'Access member-only discounts and special offers.',
-  },
-  {
-    icon: 'fas fa-laptop',
-    title: 'Wide range of products',
-    description: 'Laptops, PCs, accessories, and more — all in one place.',
-  },
-  {
-    icon: 'fas fa-shield-alt',
-    title: 'Secure shopping',
-    description: 'Your data and payments are always protected.',
-  },
-  {
-    icon: 'fas fa-headset',
-    title: 'Dedicated support',
-    description: 'Get help from our 24/7 customer support team.',
-  },
-];
-
 export const RegisterPage = () => {
+  const { t } = useTranslation();
   const { register, googleLogin } = useAuth();
   const navigate = useNavigate();
   const [formState, setFormState] = useState<RegisterPayload>({ ...defaultForm });
@@ -55,26 +34,49 @@ export const RegisterPage = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
+  const registerFeatures = [
+    {
+      icon: 'fas fa-tag',
+      title: t('auth.registerFeature1Title'),
+      description: t('auth.registerFeature1Desc'),
+    },
+    {
+      icon: 'fas fa-laptop',
+      title: t('auth.registerFeature2Title'),
+      description: t('auth.registerFeature2Desc'),
+    },
+    {
+      icon: 'fas fa-shield-alt',
+      title: t('auth.registerFeature3Title'),
+      description: t('auth.registerFeature3Desc'),
+    },
+    {
+      icon: 'fas fa-headset',
+      title: t('auth.registerFeature4Title'),
+      description: t('auth.registerFeature4Desc'),
+    },
+  ];
+
   const getPasswordPolicyStatus = (password: string) => {
     return [
       {
-        label: 'At least 8 characters',
+        label: t('auth.passwordPolicy8Chars'),
         passed: password.length >= 8,
       },
       {
-        label: 'One uppercase letter',
+        label: t('auth.passwordPolicyUppercase'),
         passed: /[A-Z]/.test(password),
       },
       {
-        label: 'One lowercase letter',
+        label: t('auth.passwordPolicyLowercase'),
         passed: /[a-z]/.test(password),
       },
       {
-        label: 'One number',
+        label: t('auth.passwordPolicyNumber'),
         passed: /[0-9]/.test(password),
       },
       {
-        label: 'One special character (!@#$%^&*...)',
+        label: t('auth.passwordPolicySpecial'),
         passed: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password),
       },
     ];
@@ -86,35 +88,35 @@ export const RegisterPage = () => {
     if (password.length < 8) {
       return {
         isValid: false,
-        message: 'Password must be at least 8 characters long.',
+        message: t('auth.passwordMinLength'),
       };
     }
 
     if (!/[A-Z]/.test(password)) {
       return {
         isValid: false,
-        message: 'Password must contain at least one uppercase letter.',
+        message: t('auth.passwordNeedsUppercase'),
       };
     }
 
     if (!/[a-z]/.test(password)) {
       return {
         isValid: false,
-        message: 'Password must contain at least one lowercase letter.',
+        message: t('auth.passwordNeedsLowercase'),
       };
     }
 
     if (!/[0-9]/.test(password)) {
       return {
         isValid: false,
-        message: 'Password must contain at least one number.',
+        message: t('auth.passwordNeedsNumber'),
       };
     }
 
     if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
       return {
         isValid: false,
-        message: 'Password must contain at least one special character (!@#$%^&*...).',
+        message: t('auth.passwordNeedsSpecial'),
       };
     }
 
@@ -126,10 +128,10 @@ export const RegisterPage = () => {
 
     if (formState.password !== formState.confirmPassword) {
       await Swal.fire({
-        title: 'Password Mismatch',
-        text: 'Passwords do not match. Please try again.',
+        title: t('auth.passwordMismatchTitle'),
+        text: t('auth.passwordMismatchText'),
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
       return;
@@ -138,10 +140,10 @@ export const RegisterPage = () => {
     const passwordValidation = validatePasswordStrength(formState.password);
     if (!passwordValidation.isValid) {
       await Swal.fire({
-        title: 'Weak Password',
-        html: `<p>${passwordValidation.message}</p><p class="mt-2"><strong>Password requirements:</strong></p><ul class="text-start mt-2"><li>At least 8 characters</li><li>One uppercase letter</li><li>One lowercase letter</li><li>One number</li><li>One special character</li></ul>`,
+        title: t('auth.weakPasswordTitle'),
+        html: `<p>${passwordValidation.message}</p><p class="mt-2"><strong>${t('auth.weakPasswordRequirements')}</strong></p><ul class="text-start mt-2"><li>${t('auth.passwordPolicy8Chars')}</li><li>${t('auth.passwordPolicyUppercase')}</li><li>${t('auth.passwordPolicyLowercase')}</li><li>${t('auth.passwordPolicyNumber')}</li><li>${t('auth.passwordPolicySpecial')}</li></ul>`,
         icon: 'warning',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
       return;
@@ -152,19 +154,19 @@ export const RegisterPage = () => {
       await register({ ...formState, role: 'Customer' });
       setStage('verify');
       await Swal.fire({
-        title: 'Verify Your Email',
-        text: 'A verification code has been sent to your email. Enter it below to complete registration.',
+        title: t('auth.verifyEmailTitle'),
+        text: t('auth.verifyEmailText'),
         icon: 'success',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
     } catch (err) {
       console.error(err);
-      let errorMessage = 'Unable to create account. Please try again.';
+      let errorMessage = t('auth.unableToCreateAccount');
 
       if (err instanceof AxiosError) {
         if (!err.response) {
-          errorMessage = 'Failed to connect to the server. Please check your internet connection and try again.';
+          errorMessage = t('auth.connectionError');
         } else if (err.response?.data) {
           const responseData = err.response.data;
           if (typeof responseData === 'string') {
@@ -187,10 +189,10 @@ export const RegisterPage = () => {
       }
 
       await Swal.fire({
-        title: 'Registration Failed',
+        title: t('auth.registrationFailedTitle'),
         text: errorMessage,
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
     } finally {
@@ -202,10 +204,10 @@ export const RegisterPage = () => {
     event.preventDefault();
     if (!otpCode.trim()) {
       await Swal.fire({
-        title: 'Code Required',
-        text: 'Please enter the verification code sent to your email.',
+        title: t('auth.codeRequiredTitle'),
+        text: t('auth.codeRequiredText'),
         icon: 'warning',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
       return;
@@ -215,19 +217,19 @@ export const RegisterPage = () => {
     try {
       await authApi.confirmRegistration({ email: formState.email, code: otpCode.trim() });
       await Swal.fire({
-        title: 'Registration Complete',
-        text: 'Your email has been verified and your account is now active. You can sign in now.',
+        title: t('auth.registrationCompleteTitle'),
+        text: t('auth.registrationCompleteText'),
         icon: 'success',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
       navigate('/login');
     } catch (err) {
       console.error(err);
-      let errorMessage = 'Unable to verify registration. Please try again.';
+      let errorMessage = t('auth.unableToVerify');
       if (err instanceof AxiosError) {
         if (!err.response) {
-          errorMessage = 'Failed to connect to the server. Please check your internet connection and try again.';
+          errorMessage = t('auth.connectionError');
         } else if (err.response?.data) {
           const responseData = err.response.data;
           if (typeof responseData === 'string') {
@@ -246,10 +248,10 @@ export const RegisterPage = () => {
       }
 
       await Swal.fire({
-        title: 'Verification Failed',
+        title: t('auth.verificationFailedTitle'),
         text: errorMessage,
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
     } finally {
@@ -262,18 +264,18 @@ export const RegisterPage = () => {
     try {
       await authApi.resendRegistrationOtp(formState.email);
       await Swal.fire({
-        title: 'Code Resent',
-        text: 'A new verification code has been sent to your email.',
+        title: t('auth.codeResentTitle'),
+        text: t('auth.codeResentText'),
         icon: 'success',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
     } catch (err) {
       console.error(err);
-      let errorMessage = 'Unable to resend verification code. Please try again.';
+      let errorMessage = t('auth.unableToResend');
       if (err instanceof AxiosError) {
         if (!err.response) {
-          errorMessage = 'Failed to connect to the server. Please check your internet connection and try again.';
+          errorMessage = t('auth.connectionError');
         } else if (err.response?.data) {
           const responseData = err.response.data;
           if (typeof responseData === 'string') {
@@ -289,10 +291,10 @@ export const RegisterPage = () => {
       }
 
       await Swal.fire({
-        title: 'Resend Failed',
+        title: t('auth.resendFailedTitle'),
         text: errorMessage,
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
     } finally {
@@ -305,26 +307,26 @@ export const RegisterPage = () => {
     try {
       await googleLogin(credential, true);
       await Swal.fire({
-        title: 'Welcome to Markety',
-        text: 'Your Google account is ready and you are now signed in.',
+        title: t('auth.welcomeToMarketyTitle'),
+        text: t('auth.googleReadyText'),
         icon: 'success',
-        confirmButtonText: 'Start shopping',
+        confirmButtonText: t('auth.startShopping'),
         confirmButtonColor: '#5B3DC8',
       });
       navigate('/', { replace: true });
     } catch (err) {
       console.error(err);
-      let errorMessage = 'Google Sign-Up failed. Please try again.';
+      let errorMessage = t('auth.googleSignUpFailed');
       if (err instanceof AxiosError) {
         errorMessage = err.response?.data?.message || err.message || errorMessage;
       } else if (err instanceof Error) {
         errorMessage = err.message;
       }
       await Swal.fire({
-        title: 'Google Sign-Up Failed',
+        title: t('auth.googleSignUpFailedTitle'),
         text: errorMessage,
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
     } finally {
@@ -338,7 +340,7 @@ export const RegisterPage = () => {
       <div className="mk-login-orb mk-login-orb--violet" aria-hidden="true" />
       <div className="mk-login-orb mk-login-orb--blue" aria-hidden="true" />
 
-      <section className="mk-login-hero mk-register-hero" aria-label="Why join Markety">
+      <section className="mk-login-hero mk-register-hero" aria-label={t('auth.whyJoinMarkety')}>
         <header className="mk-login-brand">
           <span className="mk-login-brand__mark" aria-hidden="true">
             <img className="mk-login-logo-image" src="/Marketylogo.jpeg" alt="" />
@@ -352,12 +354,12 @@ export const RegisterPage = () => {
         <div className="mk-login-hero__intro mk-register-intro">
           <span className="mk-login-eyebrow">
             <i className="fas fa-bolt" aria-hidden="true" />
-            Your tech journey starts here
+            {t('auth.techJourney')}
           </span>
           <h1>
-            Create your <span>Markety account</span>
+            {t('auth.createYourAccountPrefix')} <span>{t('auth.marketyAccount')}</span>
           </h1>
-          <p>Join Markety today and unlock the best deals on laptops, PCs, and all your favorite tech.</p>
+          <p>{t('auth.registerHeroCopy')}</p>
         </div>
 
         <div className="mk-register-hero__body">
@@ -385,8 +387,8 @@ export const RegisterPage = () => {
                     <i className="fas fa-laptop" />
                   </div>
                   <div className="mk-register-tech-tags">
-                    <span><i className="fas fa-microchip" /> Ultra performance</span>
-                    <span><i className="fas fa-bolt" /> Fast delivery</span>
+                    <span><i className="fas fa-microchip" /> {t('auth.ultraPerformance')}</span>
+                    <span><i className="fas fa-bolt" /> {t('auth.fastDelivery')}</span>
                   </div>
                 </div>
               </div>
@@ -395,15 +397,15 @@ export const RegisterPage = () => {
 
             <div className="mk-register-float mk-register-float--deal">
               <span><i className="fas fa-tag" /></span>
-              <div><small>Member deal</small><strong>Save 30%</strong></div>
+              <div><small>{t('auth.memberDeal')}</small><strong>{t('auth.save30')}</strong></div>
             </div>
             <div className="mk-register-float mk-register-float--secure">
               <i className="fas fa-shield-alt" />
-              Secure checkout
+              {t('auth.secureCheckout')}
             </div>
             <div className="mk-register-float mk-register-float--delivery">
               <i className="fas fa-truck" />
-              <span><strong>Free delivery</strong><small>On selected tech</small></span>
+              <span><strong>{t('auth.freeDelivery')}</strong><small>{t('auth.onSelectedTech')}</small></span>
             </div>
           </div>
 
@@ -423,9 +425,9 @@ export const RegisterPage = () => {
         </div>
 
         <div className="mk-login-stats">
-          <div><strong>10K+</strong><span>Products</span></div>
-          <div><strong>25K+</strong><span>Happy Customers</span></div>
-          <div><strong>99.9%</strong><span>Uptime</span></div>
+          <div><strong>10K+</strong><span>{t('auth.statProducts')}</span></div>
+          <div><strong>25K+</strong><span>{t('auth.statCustomers')}</span></div>
+          <div><strong>99.9%</strong><span>{t('auth.statUptime')}</span></div>
         </div>
       </section>
 
@@ -447,11 +449,11 @@ export const RegisterPage = () => {
             >
               <i className={stage === 'verify' ? 'fas fa-envelope-open-text' : 'fas fa-user-plus'} />
             </motion.div>
-            <h2>{stage === 'verify' ? 'Verify your email' : 'Create your account'}</h2>
+            <h2>{stage === 'verify' ? t('auth.verifyYourEmail') : t('auth.createAccount')}</h2>
             <p>
               {stage === 'verify'
-                ? 'Enter the verification code we sent to complete your registration.'
-                : 'Start your shopping journey with Markety.'}
+                ? t('auth.verifyEmailCopy')
+                : t('auth.startShoppingJourney')}
             </p>
           </header>
 
@@ -459,14 +461,14 @@ export const RegisterPage = () => {
             {stage === 'register' ? (
               <>
                 <div className="mk-login-field">
-                  <label htmlFor="register-name">Full Name</label>
+                  <label htmlFor="register-name">{t('auth.fullName')}</label>
                   <div className="mk-login-input">
                     <i className="far fa-user" aria-hidden="true" />
                     <input
                       id="register-name"
                       type="text"
                       autoComplete="name"
-                      placeholder="Enter your full name"
+                      placeholder={t('auth.enterFullName')}
                       value={formState.fullName}
                       onChange={(event) => setFormState((prev) => ({ ...prev, fullName: event.target.value }))}
                       required
@@ -475,14 +477,14 @@ export const RegisterPage = () => {
                 </div>
 
                 <div className="mk-login-field">
-                  <label htmlFor="register-email">Email</label>
+                  <label htmlFor="register-email">{t('auth.email')}</label>
                   <div className="mk-login-input">
                     <i className="far fa-envelope" aria-hidden="true" />
                     <input
                       id="register-email"
                       type="email"
                       autoComplete="email"
-                      placeholder="Enter your email"
+                      placeholder={t('auth.enterEmail')}
                       value={formState.email}
                       onChange={(event) => setFormState((prev) => ({ ...prev, email: event.target.value }))}
                       required
@@ -491,14 +493,14 @@ export const RegisterPage = () => {
                 </div>
 
                 <div className="mk-login-field">
-                  <label htmlFor="register-password">Password</label>
+                  <label htmlFor="register-password">{t('auth.password')}</label>
                   <div className="mk-login-input">
                     <i className="fas fa-lock" aria-hidden="true" />
                     <input
                       id="register-password"
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="new-password"
-                      placeholder="Create a password"
+                      placeholder={t('auth.createPassword')}
                       value={formState.password}
                       onChange={(event) => setFormState((prev) => ({ ...prev, password: event.target.value }))}
                       required
@@ -507,7 +509,7 @@ export const RegisterPage = () => {
                       type="button"
                       className="mk-login-password-toggle"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                       aria-pressed={showPassword}
                     >
                       <i className={showPassword ? 'far fa-eye-slash' : 'far fa-eye'} />
@@ -515,7 +517,7 @@ export const RegisterPage = () => {
                   </div>
 
                   {formState.password && (
-                    <div className="mk-register-policy" aria-label="Password requirements">
+                    <div className="mk-register-policy" aria-label={t('auth.passwordRequirementsAria')}>
                       {passwordPolicy.map((rule) => (
                         <span className={rule.passed ? 'is-valid' : ''} key={rule.label}>
                           <i className={rule.passed ? 'fas fa-check-circle' : 'far fa-circle'} />
@@ -527,7 +529,7 @@ export const RegisterPage = () => {
                 </div>
 
                 <div className="mk-login-field">
-                  <label htmlFor="register-confirm-password">Confirm Password</label>
+                  <label htmlFor="register-confirm-password">{t('auth.confirmPassword')}</label>
                   <div
                     className={`mk-login-input ${
                       formState.confirmPassword && formState.password !== formState.confirmPassword
@@ -540,7 +542,7 @@ export const RegisterPage = () => {
                       id="register-confirm-password"
                       type={showConfirmPassword ? 'text' : 'password'}
                       autoComplete="new-password"
-                      placeholder="Confirm your password"
+                      placeholder={t('auth.confirmYourPassword')}
                       value={formState.confirmPassword}
                       onChange={(event) =>
                         setFormState((prev) => ({ ...prev, confirmPassword: event.target.value }))
@@ -551,7 +553,7 @@ export const RegisterPage = () => {
                       type="button"
                       className="mk-login-password-toggle"
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                       aria-pressed={showConfirmPassword}
                     >
                       <i className={showConfirmPassword ? 'far fa-eye-slash' : 'far fa-eye'} />
@@ -560,7 +562,7 @@ export const RegisterPage = () => {
                   {formState.confirmPassword && formState.password !== formState.confirmPassword && (
                     <span className="mk-register-field-error">
                       <i className="fas fa-exclamation-circle" />
-                      Passwords do not match
+                      {t('auth.passwordsDoNotMatch')}
                     </span>
                   )}
                 </div>
@@ -575,7 +577,7 @@ export const RegisterPage = () => {
                   />
                   <span aria-hidden="true"><i className="fas fa-check" /></span>
                   <span className="mk-register-terms__copy">
-                    I agree to the <b>Terms of Service</b> and <b>Privacy Policy</b>
+                    {t('auth.agreeToTerms', { terms: t('auth.termsOfService'), privacy: t('auth.privacyPolicy') })}
                   </span>
                 </label>
 
@@ -583,11 +585,11 @@ export const RegisterPage = () => {
                   {isSubmitting ? (
                     <>
                       <span className="mk-login-spinner" aria-hidden="true" />
-                      Creating account…
+                      {t('auth.creatingAccount')}
                     </>
                   ) : (
                     <>
-                      <span>Sign Up</span>
+                      <span>{t('auth.signUp')}</span>
                       <i className="fas fa-arrow-right" aria-hidden="true" />
                     </>
                   )}
@@ -598,8 +600,8 @@ export const RegisterPage = () => {
                 <div className="mk-register-verification-note">
                   <i className="fas fa-paper-plane" aria-hidden="true" />
                   <div>
-                    <strong>Code sent successfully</strong>
-                    <span>We sent a verification code to {formState.email}</span>
+                    <strong>{t('auth.codeSentSuccessfully')}</strong>
+                    <span>{t('auth.codeSentToEmail', { email: formState.email })}</span>
                   </div>
                 </div>
 
@@ -612,7 +614,7 @@ export const RegisterPage = () => {
                 </div>
 
                 <div className="mk-login-field">
-                  <label htmlFor="register-code">Verification Code</label>
+                  <label htmlFor="register-code">{t('auth.verificationCodeLabel')}</label>
                   <div className="mk-login-input mk-login-input--otp">
                     <i className="fas fa-key" aria-hidden="true" />
                     <input
@@ -633,11 +635,11 @@ export const RegisterPage = () => {
                   {isVerifying ? (
                     <>
                       <span className="mk-login-spinner" aria-hidden="true" />
-                      Verifying…
+                      {t('auth.verifying')}
                     </>
                   ) : (
                     <>
-                      <span>Verify Email</span>
+                      <span>{t('auth.verifyEmail')}</span>
                       <i className="fas fa-check" aria-hidden="true" />
                     </>
                   )}
@@ -652,12 +654,12 @@ export const RegisterPage = () => {
                   {isResending ? (
                     <>
                       <span className="mk-login-spinner" aria-hidden="true" />
-                      Resending code…
+                      {t('auth.resendingCode')}
                     </>
                   ) : (
                     <>
                       <i className="fas fa-redo-alt" />
-                      Resend verification code
+                      {t('common.resendCode')}
                     </>
                   )}
                 </button>
@@ -667,8 +669,8 @@ export const RegisterPage = () => {
 
           {stage === 'register' && (
             <>
-              <div className="mk-login-divider"><span>or sign up with</span></div>
-              <div className="mk-login-socials mk-register-socials" aria-label="Social sign-up options">
+              <div className="mk-login-divider"><span>{t('auth.orSignUpWith')}</span></div>
+              <div className="mk-login-socials mk-register-socials" aria-label={t('auth.socialSignUpOptions')}>
                 <GoogleAuthButton
                   mode="signup"
                   onCredential={handleGoogleCredential}
@@ -679,12 +681,12 @@ export const RegisterPage = () => {
           )}
 
           <p className="mk-login-register">
-            Already have an account? <Link to="/login">Sign In</Link>
+            {t('auth.alreadyHaveAccountPrefix')} <Link to="/login">{t('auth.signIn')}</Link>
           </p>
 
           <div className="mk-login-trust">
-            <span><i className="fas fa-lock" /> SSL secured</span>
-            <span><i className="fas fa-shield-alt" /> Privacy protected</span>
+            <span><i className="fas fa-lock" /> {t('auth.sslSecured')}</span>
+            <span><i className="fas fa-shield-alt" /> {t('auth.privacyProtected')}</span>
           </div>
         </motion.div>
       </section>

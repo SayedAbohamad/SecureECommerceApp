@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { notificationApi, Notification } from '../../../api';
 import { PageHeader } from '../../../components/common/PageHeader';
 import { Link } from 'react-router-dom';
@@ -8,37 +9,45 @@ const heroImage = `${process.env.PUBLIC_URL}/template/img/tech-page-header.svg`;
 
 type FilterTab = 'all' | 'Order' | 'Support' | 'Offer';
 
-const TABS: { key: FilterTab; label: string; icon: string; color: string; gradient: string }[] = [
-  { key: 'all',     label: 'All',              icon: 'fas fa-bell',      color: '#6366f1', gradient: 'linear-gradient(135deg, #6366f1, #8b5cf6)' },
-  { key: 'Order',   label: 'Orders',           icon: 'fas fa-box',       color: '#0ea5e9', gradient: 'linear-gradient(135deg, #0ea5e9, #38bdf8)' },
-  { key: 'Support', label: 'Support',          icon: 'fas fa-headset',   color: '#f59e0b', gradient: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
-  { key: 'Offer',   label: 'Offers & Deals',   icon: 'fas fa-tags',      color: '#10b981', gradient: 'linear-gradient(135deg, #10b981, #34d399)' },
-];
+function useTabs(t: (key: string) => string): { key: FilterTab; label: string; icon: string; color: string; gradient: string }[] {
+  return [
+    { key: 'all',     label: t('notifications.tabAll'),     icon: 'fas fa-bell',      color: '#6366f1', gradient: 'linear-gradient(135deg, #6366f1, #8b5cf6)' },
+    { key: 'Order',   label: t('notifications.tabOrders'),  icon: 'fas fa-box',       color: '#0ea5e9', gradient: 'linear-gradient(135deg, #0ea5e9, #38bdf8)' },
+    { key: 'Support', label: t('notifications.tabSupport'), icon: 'fas fa-headset',   color: '#f59e0b', gradient: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
+    { key: 'Offer',   label: t('notifications.tabOffers'),  icon: 'fas fa-tags',      color: '#10b981', gradient: 'linear-gradient(135deg, #10b981, #34d399)' },
+  ];
+}
 
-const typeConfig: Record<string, { icon: string; color: string; bg: string; label: string }> = {
-  Order:   { icon: 'fas fa-box',       color: '#0ea5e9', bg: 'rgba(14,165,233,0.1)',  label: 'Order Update' },
-  Support: { icon: 'fas fa-headset',   color: '#f59e0b', bg: 'rgba(245,158,11,0.1)',  label: 'Support Reply' },
-  Offer:   { icon: 'fas fa-tags',      color: '#10b981', bg: 'rgba(16,185,129,0.1)',  label: 'Offer' },
-  System:  { icon: 'fas fa-bell',      color: '#6366f1', bg: 'rgba(99,102,241,0.1)',  label: 'System' },
-};
-
-function timeAgo(dateStr: string): string {
-  const now = new Date();
-  const date = new Date(dateStr.includes('Z') || dateStr.includes('+') ? dateStr : `${dateStr}Z`);
-  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-  if (seconds < 60) return 'Just now';
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  if (days < 30) return `${Math.floor(days / 7)}w ago`;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: days > 365 ? 'numeric' : undefined });
+function useTypeConfig(t: (key: string) => string): Record<string, { icon: string; color: string; bg: string; label: string }> {
+  return {
+    Order:   { icon: 'fas fa-box',       color: '#0ea5e9', bg: 'rgba(14,165,233,0.1)',  label: t('notifications.typeOrderUpdate') },
+    Support: { icon: 'fas fa-headset',   color: '#f59e0b', bg: 'rgba(245,158,11,0.1)',  label: t('notifications.typeSupportReply') },
+    Offer:   { icon: 'fas fa-tags',      color: '#10b981', bg: 'rgba(16,185,129,0.1)',  label: t('notifications.typeOffer') },
+    System:  { icon: 'fas fa-bell',      color: '#6366f1', bg: 'rgba(99,102,241,0.1)',  label: t('notifications.typeSystem') },
+  };
 }
 
 export const NotificationsPage = () => {
+  const { t } = useTranslation();
+  const TABS = useTabs(t);
+  const typeConfig = useTypeConfig(t);
+
+  const timeAgo = (dateStr: string): string => {
+    const now = new Date();
+    const date = new Date(dateStr.includes('Z') || dateStr.includes('+') ? dateStr : `${dateStr}Z`);
+    const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+    if (seconds < 60) return t('notifications.justNow');
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return t('notifications.minutesAgo', { minutes });
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return t('notifications.hoursAgo', { hours });
+    const days = Math.floor(hours / 24);
+    if (days < 7) return t('notifications.daysAgo', { days });
+    if (days < 30) return t('notifications.weeksAgo', { weeks: Math.floor(days / 7) });
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: days > 365 ? 'numeric' : undefined });
+  };
+
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
 
@@ -75,7 +84,7 @@ export const NotificationsPage = () => {
   if (isLoading) {
     return (
       <>
-        <PageHeader title="Notifications" subtitle="Stay updated with your orders, support, and offers." image={heroImage} eyebrow="My Account" />
+        <PageHeader title={t('notifications.pageTitle')} subtitle={t('notifications.heroSubtitleLoading')} image={heroImage} eyebrow={t('notifications.heroEyebrow')} />
         <div className="container py-5">
           <div className="row justify-content-center">
             <div className="col-lg-9">
@@ -103,10 +112,10 @@ export const NotificationsPage = () => {
   return (
     <>
       <PageHeader
-        title="Notifications"
-        subtitle="Stay updated with your latest offers, orders, and support tickets."
+        title={t('notifications.pageTitle')}
+        subtitle={t('notifications.heroSubtitle')}
         image={heroImage}
-        eyebrow="My Account"
+        eyebrow={t('notifications.heroEyebrow')}
       />
 
       <div className="container py-5">
@@ -116,10 +125,10 @@ export const NotificationsPage = () => {
             {/* ── Stats Summary Cards ──────────────────────────────── */}
             <div className="row g-3 mb-4">
               {[
-                { label: 'Total', value: stats.total, icon: 'fas fa-bell', gradient: 'linear-gradient(135deg, #6366f1, #8b5cf6)' },
-                { label: 'Unread', value: stats.unread, icon: 'fas fa-envelope', gradient: 'linear-gradient(135deg, #ef4444, #f87171)' },
-                { label: 'Orders', value: stats.orders, icon: 'fas fa-box', gradient: 'linear-gradient(135deg, #0ea5e9, #38bdf8)' },
-                { label: 'Offers', value: stats.offers, icon: 'fas fa-tags', gradient: 'linear-gradient(135deg, #10b981, #34d399)' },
+                { label: t('notifications.statTotal'), value: stats.total, icon: 'fas fa-bell', gradient: 'linear-gradient(135deg, #6366f1, #8b5cf6)' },
+                { label: t('notifications.statUnread'), value: stats.unread, icon: 'fas fa-envelope', gradient: 'linear-gradient(135deg, #ef4444, #f87171)' },
+                { label: t('notifications.statOrders'), value: stats.orders, icon: 'fas fa-box', gradient: 'linear-gradient(135deg, #0ea5e9, #38bdf8)' },
+                { label: t('notifications.statOffers'), value: stats.offers, icon: 'fas fa-tags', gradient: 'linear-gradient(135deg, #10b981, #34d399)' },
               ].map((s, i) => (
                 <div key={i} className="col-6 col-md-3">
                   <div className="card border-0 shadow-sm rounded-4 h-100 overflow-hidden position-relative" style={{ transition: 'transform 0.2s', cursor: 'default' }}
@@ -182,12 +191,12 @@ export const NotificationsPage = () => {
             <div className="d-flex justify-content-between align-items-center mb-3">
               <div>
                 <h5 className="fw-bold mb-0" style={{ color: '#1e293b' }}>
-                  {activeTab === 'all' ? 'All Notifications' : TABS.find(t => t.key === activeTab)?.label}
+                  {activeTab === 'all' ? t('notifications.allNotifications') : TABS.find(tab => tab.key === activeTab)?.label}
                 </h5>
                 <small className="text-muted">
                   {filteredUnread > 0
-                    ? `${filteredUnread} unread notification${filteredUnread > 1 ? 's' : ''}`
-                    : 'All caught up!'}
+                    ? t(filteredUnread > 1 ? 'notifications.unreadCountPlural' : 'notifications.unreadCount', { count: filteredUnread })
+                    : t('notifications.allCaughtUp')}
                 </small>
               </div>
               {filteredUnread > 0 && (
@@ -198,7 +207,7 @@ export const NotificationsPage = () => {
                   style={{ fontSize: '0.82rem' }}
                 >
                   <i className="fas fa-check-double" />
-                  Mark all as read
+                  {t('notifications.markAllAsRead')}
                 </button>
               )}
             </div>
@@ -211,16 +220,16 @@ export const NotificationsPage = () => {
                     style={{ width: 72, height: 72, background: '#f1f5f9' }}>
                     <i className="far fa-bell-slash" style={{ fontSize: '1.8rem', color: '#cbd5e1' }} />
                   </div>
-                  <h5 className="fw-bold mb-1" style={{ color: '#64748b' }}>No notifications here</h5>
+                  <h5 className="fw-bold mb-1" style={{ color: '#64748b' }}>{t('notifications.noNotificationsHeading')}</h5>
                   <p className="text-muted small mb-0" style={{ maxWidth: 320, margin: '0 auto' }}>
-                    {activeTab === 'Order' && "You'll be notified when your order status changes."}
-                    {activeTab === 'Support' && "Support replies will appear here once your tickets get responses."}
-                    {activeTab === 'Offer' && "Enable offer notifications in settings to receive exclusive deals."}
-                    {activeTab === 'all' && "We'll notify you when something important happens."}
+                    {activeTab === 'Order' && t('notifications.emptyOrder')}
+                    {activeTab === 'Support' && t('notifications.emptySupport')}
+                    {activeTab === 'Offer' && t('notifications.emptyOffer')}
+                    {activeTab === 'all' && t('notifications.emptyAll')}
                   </p>
                   {activeTab === 'Offer' && (
                     <Link to="/settings" className="btn btn-sm btn-outline-success rounded-pill mt-3 px-4">
-                      <i className="fas fa-cog me-2" />Enable Offers
+                      <i className="fas fa-cog me-2" />{t('notifications.enableOffers')}
                     </Link>
                   )}
                 </div>
@@ -272,7 +281,7 @@ export const NotificationsPage = () => {
                                 </h6>
                                 {!n.isRead && (
                                   <span className="badge rounded-pill" style={{ background: cfg.color, fontSize: '0.6rem', padding: '3px 8px' }}>
-                                    NEW
+                                    {t('notifications.newBadge')}
                                   </span>
                                 )}
                               </div>
@@ -311,7 +320,7 @@ export const NotificationsPage = () => {
                                     className="btn btn-sm btn-link text-decoration-none p-0 d-flex align-items-center gap-1"
                                     style={{ fontSize: '0.78rem', color: cfg.color, fontWeight: 600 }}
                                   >
-                                    View Details
+                                    {t('notifications.viewDetails')}
                                     <i className="fas fa-arrow-right" style={{ fontSize: '0.65rem' }} />
                                   </Link>
                                 )}
@@ -333,7 +342,7 @@ export const NotificationsPage = () => {
                                   onMouseLeave={e => { e.currentTarget.style.background = '#f1f5f9'; }}
                                 >
                                   <i className="fas fa-check" />
-                                  Mark read
+                                  {t('notifications.markRead')}
                                 </button>
                               )}
                             </div>
@@ -354,7 +363,7 @@ export const NotificationsPage = () => {
                 style={{ fontSize: '0.82rem', color: '#64748b' }}
               >
                 <i className="fas fa-cog" />
-                Manage Notification Settings
+                {t('notifications.manageNotificationSettings')}
               </Link>
             </div>
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { cartApi, productApi, recommendationApi, reviewApi } from '../../../api';
 import { RecommendationSection } from '../../../components/common/RecommendationSection';
 import { ReviewSummaryCard } from '../../../components/common/ReviewSummaryCard';
@@ -16,6 +17,7 @@ import { ReviewQueryResponse, ReviewSort } from '../../../types/review';
 const reviewPageSize = 4;
 
 export const ProductDetailsPage = () => {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -142,11 +144,11 @@ export const ProductDetailsPage = () => {
       setReviewComment('');
       setReviewRating(5);
       queryClient.invalidateQueries({ queryKey: ['productReviews', id, reviewSort] });
-      showToast.success('Review submitted successfully!');
+      showToast.success(t('productDetails.reviewSubmitted'));
     },
     onError: (error) => {
       console.error(error);
-      showToast.error('Unable to submit review.');
+      showToast.error(t('productDetails.unableToSubmitReview'));
     },
   });
 
@@ -154,7 +156,7 @@ export const ProductDetailsPage = () => {
     if (!product) return;
 
     if (product.sizes && product.sizes.length > 0 && !selectedSize) {
-      showToast.error('Please select an option');
+      showToast.error(t('productDetails.selectAnOption'));
       return;
     }
 
@@ -170,10 +172,10 @@ export const ProductDetailsPage = () => {
         size: selectedSize || undefined,
       });
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      showToast.success('Item added to cart');
+      showToast.success(t('productDetails.itemAddedToCart'));
     } catch (error) {
       console.error(error);
-      showToast.error('Unable to add to cart');
+      showToast.error(t('productDetails.unableToAddToCart'));
     }
   };
 
@@ -184,12 +186,12 @@ export const ProductDetailsPage = () => {
     }
 
     if (!reviewComment.trim()) {
-      showToast.error('Please write your review.');
+      showToast.error(t('productDetails.writeYourReview'));
       return;
     }
 
     if (reviewRating < 1 || reviewRating > 5) {
-      showToast.error('Please select a valid rating.');
+      showToast.error(t('productDetails.selectValidRating'));
       return;
     }
 
@@ -198,11 +200,11 @@ export const ProductDetailsPage = () => {
       reviewMutation.mutate({ rating: reviewRating, comment: reviewComment.trim(), recaptchaToken });
     } catch (err) {
       console.error(err);
-      showToast.error('Failed to submit review.');
+      showToast.error(t('productDetails.failedToSubmitReview'));
     }
   };
 
-  const currentSku = product?.slug?.toUpperCase() || product?.id?.slice(0, 8).toUpperCase() || 'N/A';
+  const currentSku = product?.slug?.toUpperCase() || product?.id?.slice(0, 8).toUpperCase() || t('productDetails.notAvailable');
 
   const discountPercent = product?.oldPrice
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
@@ -220,8 +222,8 @@ export const ProductDetailsPage = () => {
   if (isError || !product) {
     return (
       <div className="container py-5 text-center">
-        <h2 className="text-danger">Product not found</h2>
-        <p className="text-muted">The product you are looking for might be unavailable.</p>
+        <h2 className="text-danger">{t('productDetails.productNotFound')}</h2>
+        <p className="text-muted">{t('productDetails.productUnavailable')}</p>
       </div>
     );
   }
@@ -230,10 +232,10 @@ export const ProductDetailsPage = () => {
     <div className="container py-5">
       <div className="mb-4 d-flex flex-column flex-md-row align-items-start justify-content-between gap-3">
         <div>
-          <nav aria-label="breadcrumb" className="mb-2">
+          <nav aria-label={t('productDetails.breadcrumbAriaLabel')} className="mb-2">
             <ol className="breadcrumb mb-0">
-              <li className="breadcrumb-item"><button type="button" className="btn btn-link p-0 text-decoration-none" onClick={() => navigate('/')}>Home</button></li>
-              <li className="breadcrumb-item"><button type="button" className="btn btn-link p-0 text-decoration-none" onClick={() => navigate('/shop')}>{product.categoryName || 'Shop'}</button></li>
+              <li className="breadcrumb-item"><button type="button" className="btn btn-link p-0 text-decoration-none" onClick={() => navigate('/')}>{t('productDetails.home')}</button></li>
+              <li className="breadcrumb-item"><button type="button" className="btn btn-link p-0 text-decoration-none" onClick={() => navigate('/shop')}>{product.categoryName || t('productDetails.shop')}</button></li>
               <li className="breadcrumb-item active" aria-current="page">{product.name}</li>
             </ol>
           </nav>
@@ -248,12 +250,12 @@ export const ProductDetailsPage = () => {
               ))}</span>
               <span className="fw-semibold">{averageRating.toFixed(1)}</span>
             </div>
-            <span>{totalReviews} reviews</span>
-            <span className="badge bg-light text-dark">SKU: {currentSku}</span>
+            <span>{t('productDetails.reviewsCount', { count: totalReviews })}</span>
+            <span className="badge bg-light text-dark">{t('productDetails.skuLabel', { sku: currentSku })}</span>
           </div>
         </div>
         <button type="button" className="btn btn-outline-secondary btn-lg" onClick={() => navigate(-1)}>
-          <i className="fas fa-arrow-left me-2" /> Back to Shop
+          <i className="fas fa-arrow-left me-2" /> {t('productDetails.backToShop')}
         </button>
       </div>
 
@@ -270,7 +272,7 @@ export const ProductDetailsPage = () => {
                       className={`product-thumb ${activeImageIndex === index ? 'active' : ''}`}
                       onClick={() => setActiveImageIndex(index)}
                     >
-                      <img src={resolveImageUrl(image)} alt={`${product.name} thumbnail ${index + 1}`} />
+                      <img src={resolveImageUrl(image)} alt={t('productDetails.thumbnailAlt', { name: product.name, index: index + 1 })} />
                     </button>
                   ))}
                 </div>
@@ -278,7 +280,7 @@ export const ProductDetailsPage = () => {
 
               <div className="product-image-card position-relative overflow-hidden rounded-4">
                 {product.oldPrice && product.oldPrice > product.price && (
-                  <span className="badge badge-sale">Sale</span>
+                  <span className="badge badge-sale">{t('productDetails.sale')}</span>
                 )}
                 <img
                   src={resolveImageUrl(galleryImages[activeImageIndex] ?? product.imageUrl)}
@@ -301,7 +303,7 @@ export const ProductDetailsPage = () => {
                   <div className="d-flex align-items-center gap-2 mb-2">
                     <span className="badge bg-primary text-white">{product.categoryName}</span>
                     {discountPercent && discountPercent > 0 && (
-                      <span className="badge bg-purple text-white">Save {discountPercent}%</span>
+                      <span className="badge bg-purple text-white">{t('productDetails.saveAmount', { percent: discountPercent })}</span>
                     )}
                   </div>
                   <div className="d-flex align-items-center gap-2">
@@ -312,7 +314,7 @@ export const ProductDetailsPage = () => {
                   </div>
                 </div>
                 <div className="text-end">
-                  <div className="text-muted small">Item code</div>
+                  <div className="text-muted small">{t('productDetails.itemCode')}</div>
                   <div className="fw-semibold">{currentSku}</div>
                 </div>
               </div>
@@ -321,7 +323,7 @@ export const ProductDetailsPage = () => {
 
               {product.sizes && product.sizes.length > 0 && (
                 <div>
-                  <div className="mb-3 fw-semibold">Select Option</div>
+                  <div className="mb-3 fw-semibold">{t('productDetails.selectOption')}</div>
                   <div className="d-flex flex-wrap gap-2">
                     {product.sizes.map((size) => (
                       <button
@@ -349,7 +351,7 @@ export const ProductDetailsPage = () => {
                 </div>
 
                 <button type="button" className="btn btn-primary btn-lg" onClick={handleAddToCart}>
-                  <i className="fas fa-shopping-cart me-2" /> Add to Cart
+                  <i className="fas fa-shopping-cart me-2" /> {t('productDetails.addToCart')}
                 </button>
 
                 <button
@@ -360,14 +362,14 @@ export const ProductDetailsPage = () => {
                     const wasInWishlist = isInWishlist(product.id);
                     toggleWishlist(product);
                     if (wasInWishlist) {
-                      showToast.success('Item removed from wishlist');
+                      showToast.success(t('productDetails.itemRemovedFromWishlist'));
                     } else {
-                      showToast.success('Item added to wishlist');
+                      showToast.success(t('productDetails.itemAddedToWishlist'));
                     }
                   }}
                 >
                   <i className="fas fa-heart me-2"></i>
-                  {isInWishlist(product.id) ? 'In Wishlist' : 'Add to Wishlist'}
+                  {isInWishlist(product.id) ? t('productDetails.inWishlist') : t('productDetails.addToWishlist')}
                 </button>
               </div>
 
@@ -375,22 +377,22 @@ export const ProductDetailsPage = () => {
                 <div className="feature-card">
                   <i className="fas fa-shipping-fast text-primary"></i>
                   <div>
-                    <div className="fw-semibold">Free Shipping</div>
-                    <div className="text-muted small">On all orders</div>
+                    <div className="fw-semibold">{t('productDetails.freeShipping')}</div>
+                    <div className="text-muted small">{t('productDetails.onAllOrders')}</div>
                   </div>
                 </div>
                 <div className="feature-card">
                   <i className="fas fa-undo text-primary"></i>
                   <div>
-                    <div className="fw-semibold">Easy Returns</div>
-                    <div className="text-muted small">30-day policy</div>
+                    <div className="fw-semibold">{t('productDetails.easyReturns')}</div>
+                    <div className="text-muted small">{t('productDetails.thirtyDayPolicy')}</div>
                   </div>
                 </div>
                 <div className="feature-card">
                   <i className="fas fa-shield-alt text-primary"></i>
                   <div>
-                    <div className="fw-semibold">Secure Payment</div>
-                    <div className="text-muted small">100% secure</div>
+                    <div className="fw-semibold">{t('productDetails.securePayment')}</div>
+                    <div className="text-muted small">{t('productDetails.hundredPercentSecure')}</div>
                   </div>
                 </div>
               </div>
@@ -402,9 +404,9 @@ export const ProductDetailsPage = () => {
       <div className="product-tabs mt-5 bg-white rounded-4 shadow-sm p-4">
         <div className="d-flex flex-wrap gap-2 mb-4">
           {[
-            { key: 'description', label: 'Description' },
-            { key: 'additional', label: 'Additional Information' },
-            { key: 'reviews', label: 'Reviews' },
+            { key: 'description', label: t('productDetails.tabDescription') },
+            { key: 'additional', label: t('productDetails.tabAdditionalInformation') },
+            { key: 'reviews', label: t('productDetails.tabReviews') },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -421,7 +423,7 @@ export const ProductDetailsPage = () => {
           <div className="pb-3 animate-fade-in">
             <h5 className="fw-semibold mb-4 text-dark d-flex align-items-center gap-2">
               <i className="fas fa-list-alt text-primary" />
-              <span>Specifications</span>
+              <span>{t('productDetails.specifications')}</span>
             </h5>
             {parsedDescription ? (
               <div className="table-responsive rounded-4 border border-secondary border-opacity-10 overflow-hidden shadow-sm">
@@ -459,20 +461,20 @@ export const ProductDetailsPage = () => {
           <div className="pb-3 row gy-3">
             <div className="col-md-6">
               <div className="rounded-4 border p-4 h-100">
-                <h6 className="mb-3">Product Details</h6>
-                <p className="mb-2"><span className="fw-semibold">Category:</span> {product.categoryName}</p>
-                <p className="mb-2"><span className="fw-semibold">Availability:</span> {product.stock > 0 ? 'In stock' : 'Out of stock'}</p>
-                <p className="mb-2"><span className="fw-semibold">SKU:</span> {currentSku}</p>
-                <p className="mb-0"><span className="fw-semibold">Options:</span> {product.sizes?.join(', ') || 'Standard configuration'}</p>
+                <h6 className="mb-3">{t('productDetails.productDetailsHeading')}</h6>
+                <p className="mb-2"><span className="fw-semibold">{t('productDetails.categoryLabel')}</span> {product.categoryName}</p>
+                <p className="mb-2"><span className="fw-semibold">{t('productDetails.availabilityLabel')}</span> {product.stock > 0 ? t('productDetails.inStock') : t('productDetails.outOfStock')}</p>
+                <p className="mb-2"><span className="fw-semibold">{t('productDetails.skuLabelShort')}</span> {currentSku}</p>
+                <p className="mb-0"><span className="fw-semibold">{t('productDetails.optionsLabel')}</span> {product.sizes?.join(', ') || t('productDetails.standardConfiguration')}</p>
               </div>
             </div>
             <div className="col-md-6">
               <div className="rounded-4 border p-4 h-100">
-                <h6 className="mb-3">Why customers love it</h6>
+                <h6 className="mb-3">{t('productDetails.whyCustomersLoveIt')}</h6>
                 <ul className="list-unstyled mb-0 text-muted">
-                  <li className="mb-2">• Carefully selected components and trusted technology brands.</li>
-                  <li className="mb-2">• Fast delivery and dedicated technical support.</li>
-                  <li>• Reliable performance for gaming, work, and everyday use.</li>
+                  <li className="mb-2">• {t('productDetails.loveReason1')}</li>
+                  <li className="mb-2">• {t('productDetails.loveReason2')}</li>
+                  <li>• {t('productDetails.loveReason3')}</li>
                 </ul>
               </div>
             </div>
@@ -496,7 +498,7 @@ export const ProductDetailsPage = () => {
                           />
                         ))}
                       </div>
-                      <div className="text-muted">Based on {totalReviews} reviews</div>
+                      <div className="text-muted">{t('productDetails.basedOnReviews', { count: totalReviews })}</div>
                     </div>
                   </div>
 
@@ -515,7 +517,7 @@ export const ProductDetailsPage = () => {
                     return (
                       <div className="mb-3" key={label}>
                         <div className="d-flex justify-content-between small text-muted mb-2">
-                          <span>{label} stars</span>
+                          <span>{t('productDetails.starsCount', { count: Number(label) })}</span>
                           <span>{count}</span>
                         </div>
                         <div className="rating-bar">
@@ -530,15 +532,15 @@ export const ProductDetailsPage = () => {
               <div className="col-lg-5">
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
                   <div>
-                    <div className="small text-muted">Sort by</div>
+                    <div className="small text-muted">{t('productDetails.sortBy')}</div>
                     <select
                       className="form-select mt-2"
                       value={reviewSort}
                       onChange={(e) => setReviewSort(e.target.value as ReviewSort)}
                     >
-                      <option value="latest">Latest</option>
-                      <option value="highest">Highest Rating</option>
-                      <option value="lowest">Lowest Rating</option>
+                      <option value="latest">{t('productDetails.sortLatest')}</option>
+                      <option value="highest">{t('productDetails.sortHighestRating')}</option>
+                      <option value="lowest">{t('productDetails.sortLowestRating')}</option>
                     </select>
                   </div>
                 </div>
@@ -551,8 +553,8 @@ export const ProductDetailsPage = () => {
                   </div>
                 ) : reviews.length === 0 ? (
                   <div className="review-empty-state p-5 rounded-4 text-center">
-                    <div className="mb-3 display-6 text-primary">No reviews yet</div>
-                    <p className="text-muted">Be the first to share your experience with this product.</p>
+                    <div className="mb-3 display-6 text-primary">{t('productDetails.noReviewsYet')}</div>
+                    <p className="text-muted">{t('productDetails.beFirstToReview')}</p>
                   </div>
                 ) : (
                   <div className="d-flex flex-column gap-3">
@@ -568,7 +570,7 @@ export const ProductDetailsPage = () => {
                                 <div className="fw-semibold">{review.userName}</div>
                                 <div className="text-muted small">{new Date(review.createdAt).toLocaleDateString()}</div>
                               </div>
-                              {review.isVerifiedPurchase && <span className="badge bg-light text-success">Verified Buyer</span>}
+                              {review.isVerifiedPurchase && <span className="badge bg-light text-success">{t('productDetails.verifiedBuyer')}</span>}
                             </div>
                             <div className="mb-2">
                               {Array.from({ length: 5 }, (_, index) => (
@@ -594,7 +596,7 @@ export const ProductDetailsPage = () => {
                       onClick={() => reviewsQuery.fetchNextPage()}
                       disabled={reviewsQuery.isFetchingNextPage}
                     >
-                      {reviewsQuery.isFetchingNextPage ? 'Loading...' : 'Load More Reviews'}
+                      {reviewsQuery.isFetchingNextPage ? t('productDetails.loading') : t('productDetails.loadMoreReviews')}
                     </button>
                   </div>
                 )}
@@ -602,16 +604,16 @@ export const ProductDetailsPage = () => {
 
               <div className="col-lg-3">
                 <div className="review-form-card p-4 rounded-4 h-100">
-                  <h5 className="fw-semibold mb-3">Write a Review</h5>
+                  <h5 className="fw-semibold mb-3">{t('productDetails.writeAReview')}</h5>
                   {user ? (
                     hasReviewed ? (
                       <div className="alert alert-success mb-0">
-                        You have already reviewed this product.
+                        {t('productDetails.alreadyReviewed')}
                       </div>
                     ) : (
                       <>
                         <div className="mb-3">
-                          <div className="fw-semibold mb-2">Your Rating</div>
+                          <div className="fw-semibold mb-2">{t('productDetails.yourRating')}</div>
                           <div className="d-flex gap-1">
                             {Array.from({ length: 5 }, (_, index) => {
                               const value = index + 1;
@@ -633,13 +635,13 @@ export const ProductDetailsPage = () => {
                         </div>
 
                         <div className="mb-3">
-                          <label className="form-label fw-semibold">Your Comment</label>
+                          <label className="form-label fw-semibold">{t('productDetails.yourComment')}</label>
                           <textarea
                             rows={5}
                             className="form-control"
                             value={reviewComment}
                             onChange={(e) => setReviewComment(e.target.value)}
-                            placeholder="Share your experience..."
+                            placeholder={t('productDetails.shareYourExperience')}
                           />
                         </div>
 
@@ -649,15 +651,15 @@ export const ProductDetailsPage = () => {
                           disabled={reviewMutation.isPending}
                           onClick={handleReviewSubmit}
                         >
-                          {reviewMutation.isPending ? 'Submitting...' : 'Submit Review'}
+                          {reviewMutation.isPending ? t('productDetails.submitting') : t('productDetails.submitReview')}
                         </button>
                       </>
                     )
                   ) : (
                     <div className="text-center py-5">
-                      <p className="text-muted mb-4">Sign in to leave a review and help other shoppers.</p>
+                      <p className="text-muted mb-4">{t('productDetails.signInToReview')}</p>
                       <button type="button" className="btn btn-primary" onClick={() => navigate('/login', { state: { from: `/product/${id}` } })}>
-                        Login to Review
+                        {t('productDetails.loginToReview')}
                       </button>
                     </div>
                   )}

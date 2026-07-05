@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { TFunction } from 'i18next';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import classNames from 'classnames';
 import {
@@ -15,20 +17,21 @@ import {
 import { honeypotApi } from '../../../api';
 import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
 
-const trapLabel = (trapType: string) => {
+const trapLabel = (trapType: string, t: TFunction) => {
   switch (trapType) {
     case 'fake-login':
-      return 'Fake Admin/WP Login';
+      return t('admin.honeypotPage.trapFakeLogin');
     case 'fake-phpmyadmin':
-      return 'Fake phpMyAdmin';
+      return t('admin.honeypotPage.trapFakePhpMyAdmin');
     case 'fake-config':
-      return 'Fake Config/.env';
+      return t('admin.honeypotPage.trapFakeConfig');
     default:
       return trapType;
   }
 };
 
 export const HoneypotAnalyticsPage = () => {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pathFilter, setPathFilter] = useState('');
   const [ipFilter, setIpFilter] = useState('');
@@ -76,10 +79,10 @@ export const HoneypotAnalyticsPage = () => {
         <div>
           <h4 className="fw-bold mb-1">
             <i className="fas fa-shield-virus me-2 text-danger" />
-            Honeypot Analytics
+            {t('admin.honeypotPage.title')}
           </h4>
           <small className="text-muted">
-            Fake decoy endpoints (/wp-admin, /phpmyadmin, /admin-old, /config) monitored for scanner &amp; attacker traffic.
+            {t('admin.honeypotPage.subtitle')}
           </small>
         </div>
         <button
@@ -89,7 +92,7 @@ export const HoneypotAnalyticsPage = () => {
           disabled={summaryFetching}
         >
           <i className="fas fa-rotate me-2" />
-          {summaryFetching ? 'Refreshing...' : 'Refresh'}
+          {summaryFetching ? t('admin.honeypotPage.refreshing') : t('admin.honeypotPage.refresh')}
         </button>
       </div>
 
@@ -99,10 +102,10 @@ export const HoneypotAnalyticsPage = () => {
             <div className="card-body">
               <p className="stat-card__label text-uppercase small mb-1 d-flex align-items-center gap-2">
                 <i className="fas fa-bug small-icon" />
-                Total Hits
+                {t('admin.honeypotPage.totalHits')}
               </p>
               <h2 className="stat-card__value fw-bold mb-0 display-value">{summary?.totalHits ?? 0}</h2>
-              <p className="stat-card__subtitle small mt-3 mb-0">All-time honeypot triggers</p>
+              <p className="stat-card__subtitle small mt-3 mb-0">{t('admin.honeypotPage.totalHitsSubtitle')}</p>
             </div>
           </div>
         </div>
@@ -111,10 +114,10 @@ export const HoneypotAnalyticsPage = () => {
             <div className="card-body">
               <p className="stat-card__label text-uppercase small mb-1 d-flex align-items-center gap-2">
                 <i className="fas fa-calendar-day small-icon" />
-                Hits Today
+                {t('admin.honeypotPage.hitsToday')}
               </p>
               <h2 className="stat-card__value fw-bold mb-0 display-value">{summary?.hitsToday ?? 0}</h2>
-              <p className="stat-card__subtitle small mt-3 mb-0">Since midnight UTC</p>
+              <p className="stat-card__subtitle small mt-3 mb-0">{t('admin.honeypotPage.hitsTodaySubtitle')}</p>
             </div>
           </div>
         </div>
@@ -123,10 +126,10 @@ export const HoneypotAnalyticsPage = () => {
             <div className="card-body">
               <p className="stat-card__label text-uppercase small mb-1 d-flex align-items-center gap-2">
                 <i className="fas fa-network-wired small-icon" />
-                Unique IPs
+                {t('admin.honeypotPage.uniqueIps')}
               </p>
               <h2 className="stat-card__value fw-bold mb-0 display-value">{summary?.uniqueIps ?? 0}</h2>
-              <p className="stat-card__subtitle small mt-3 mb-0">Distinct attacker sources</p>
+              <p className="stat-card__subtitle small mt-3 mb-0">{t('admin.honeypotPage.uniqueIpsSubtitle')}</p>
             </div>
           </div>
         </div>
@@ -135,15 +138,15 @@ export const HoneypotAnalyticsPage = () => {
             <div className="card-body">
               <p className="stat-card__label text-uppercase small mb-1 d-flex align-items-center gap-2">
                 <i className="fas fa-crosshairs small-icon" />
-                Most Targeted
+                {t('admin.honeypotPage.mostTargeted')}
               </p>
               <h2 className="stat-card__value fw-bold mb-0 display-value" style={{ fontSize: '1.35rem' }}>
                 {summary?.mostTargetedPath ?? '—'}
               </h2>
               <p className="stat-card__subtitle small mt-3 mb-0">
                 {summary?.latestAttackAt
-                  ? `Last attack ${new Date(summary.latestAttackAt).toLocaleString()}`
-                  : 'No attacks yet'}
+                  ? t('admin.honeypotPage.lastAttack', { date: new Date(summary.latestAttackAt).toLocaleString() })
+                  : t('admin.honeypotPage.noAttacksYet')}
               </p>
             </div>
           </div>
@@ -154,7 +157,7 @@ export const HoneypotAnalyticsPage = () => {
         <div className="col-xxl-8">
           <div className="admin-panel card border-0 h-100">
             <div className="card-body">
-              <h5 className="fw-semibold mb-3">Hits Over Time (last 14 days)</h5>
+              <h5 className="fw-semibold mb-3">{t('admin.honeypotPage.hitsOverTime')}</h5>
               <div style={{ height: 260 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={hitsOverTime}>
@@ -178,7 +181,7 @@ export const HoneypotAnalyticsPage = () => {
         <div className="col-xxl-4">
           <div className="admin-panel card border-0 h-100">
             <div className="card-body">
-              <h5 className="fw-semibold mb-3">Top Fake Endpoints</h5>
+              <h5 className="fw-semibold mb-3">{t('admin.honeypotPage.topFakeEndpoints')}</h5>
               <div style={{ height: 260 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={topPaths} layout="vertical" margin={{ left: 20 }}>
@@ -199,13 +202,13 @@ export const HoneypotAnalyticsPage = () => {
         <div className="col-xl-4">
           <div className="admin-panel card border-0 h-100">
             <div className="card-body">
-              <h5 className="fw-semibold mb-3">Top Attacker IPs</h5>
+              <h5 className="fw-semibold mb-3">{t('admin.honeypotPage.topAttackerIps')}</h5>
               <ul className="list-group list-group-flush">
-                {(summary?.topIps ?? []).length === 0 && <li className="list-group-item">No data yet.</li>}
+                {(summary?.topIps ?? []).length === 0 && <li className="list-group-item">{t('admin.honeypotPage.noDataYet')}</li>}
                 {(summary?.topIps ?? []).map((entry) => (
                   <li key={entry.key} className="list-group-item d-flex justify-content-between align-items-center px-0">
                     <code>{entry.key}</code>
-                    <span className="badge bg-danger-subtle text-danger">{entry.count} hits</span>
+                    <span className="badge bg-danger-subtle text-danger">{t('admin.honeypotPage.hitsCount', { count: entry.count })}</span>
                   </li>
                 ))}
               </ul>
@@ -215,9 +218,9 @@ export const HoneypotAnalyticsPage = () => {
         <div className="col-xl-4">
           <div className="admin-panel card border-0 h-100">
             <div className="card-body">
-              <h5 className="fw-semibold mb-3">Latest Attacker User Agents</h5>
+              <h5 className="fw-semibold mb-3">{t('admin.honeypotPage.latestUserAgents')}</h5>
               <ul className="list-group list-group-flush">
-                {(summary?.recentUserAgents ?? []).length === 0 && <li className="list-group-item">No data yet.</li>}
+                {(summary?.recentUserAgents ?? []).length === 0 && <li className="list-group-item">{t('admin.honeypotPage.noDataYet')}</li>}
                 {(summary?.recentUserAgents ?? []).map((ua, index) => (
                   <li key={index} className="list-group-item px-0 small text-break">
                     {ua}
@@ -230,9 +233,9 @@ export const HoneypotAnalyticsPage = () => {
         <div className="col-xl-4">
           <div className="admin-panel card border-0 h-100">
             <div className="card-body">
-              <h5 className="fw-semibold mb-3">Recent Payloads</h5>
+              <h5 className="fw-semibold mb-3">{t('admin.honeypotPage.recentPayloads')}</h5>
               <ul className="list-group list-group-flush">
-                {(summary?.recentPayloads ?? []).length === 0 && <li className="list-group-item">No payloads captured.</li>}
+                {(summary?.recentPayloads ?? []).length === 0 && <li className="list-group-item">{t('admin.honeypotPage.noPayloadsCaptured')}</li>}
                 {(summary?.recentPayloads ?? []).map((payload, index) => (
                   <li key={index} className="list-group-item px-0">
                     <code className="small text-break">{payload.slice(0, 200)}</code>
@@ -249,11 +252,11 @@ export const HoneypotAnalyticsPage = () => {
           <div className="admin-panel card border-0">
             <div className="card-body">
               <div className="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                <h5 className="fw-semibold mb-0">Raw Honeypot Events</h5>
+                <h5 className="fw-semibold mb-0">{t('admin.honeypotPage.rawEvents')}</h5>
                 <div className="d-flex gap-2 flex-wrap">
                   <input
                     className="form-control form-control-sm"
-                    placeholder="Filter by path"
+                    placeholder={t('admin.honeypotPage.filterByPath')}
                     value={pathFilter}
                     onChange={(e) => {
                       setPage(1);
@@ -263,7 +266,7 @@ export const HoneypotAnalyticsPage = () => {
                   />
                   <input
                     className="form-control form-control-sm"
-                    placeholder="Filter by IP"
+                    placeholder={t('admin.honeypotPage.filterByIp')}
                     value={ipFilter}
                     onChange={(e) => {
                       setPage(1);
@@ -273,7 +276,7 @@ export const HoneypotAnalyticsPage = () => {
                   />
                   <input
                     className="form-control form-control-sm"
-                    placeholder="Filter by user agent"
+                    placeholder={t('admin.honeypotPage.filterByUserAgent')}
                     value={uaFilter}
                     onChange={(e) => {
                       setPage(1);
@@ -288,26 +291,26 @@ export const HoneypotAnalyticsPage = () => {
                 <table className="table table-hover align-middle mb-0">
                   <thead>
                     <tr>
-                      <th>Time</th>
-                      <th>Trap</th>
-                      <th>Method</th>
-                      <th>Path</th>
-                      <th>IP</th>
-                      <th>User Agent</th>
+                      <th>{t('admin.honeypotPage.colTime')}</th>
+                      <th>{t('admin.honeypotPage.colTrap')}</th>
+                      <th>{t('admin.honeypotPage.colMethod')}</th>
+                      <th>{t('admin.honeypotPage.colPath')}</th>
+                      <th>{t('admin.honeypotPage.colIp')}</th>
+                      <th>{t('admin.honeypotPage.colUserAgent')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {eventsLoading && (
                       <tr>
                         <td colSpan={6} className="text-center text-muted py-4">
-                          Loading events...
+                          {t('admin.honeypotPage.loadingEvents')}
                         </td>
                       </tr>
                     )}
                     {!eventsLoading && (events?.items.length ?? 0) === 0 && (
                       <tr>
                         <td colSpan={6} className="text-center text-muted py-4">
-                          No honeypot events match these filters.
+                          {t('admin.honeypotPage.noEventsMatch')}
                         </td>
                       </tr>
                     )}
@@ -315,7 +318,7 @@ export const HoneypotAnalyticsPage = () => {
                       <tr key={event.id}>
                         <td className="small text-nowrap">{new Date(event.createdAt).toLocaleString()}</td>
                         <td>
-                          <span className="badge bg-danger-subtle text-danger">{trapLabel(event.trapType)}</span>
+                          <span className="badge bg-danger-subtle text-danger">{trapLabel(event.trapType, t)}</span>
                         </td>
                         <td>
                           <span className={classNames('badge', event.method === 'GET' ? 'bg-secondary' : 'bg-warning text-dark')}>
@@ -337,8 +340,8 @@ export const HoneypotAnalyticsPage = () => {
 
               <div className="d-flex justify-content-between align-items-center mt-3">
                 <small className="text-muted">
-                  {events ? `Showing page ${events.page} of ${totalPages} (${events.totalCount} total events)` : ''}
-                  {eventsFetching ? ' — refreshing...' : ''}
+                  {events ? t('admin.honeypotPage.showingPage', { page: events.page, total: totalPages, count: events.totalCount }) : ''}
+                  {eventsFetching ? t('admin.honeypotPage.refreshingSuffix') : ''}
                 </small>
                 <div className="btn-group">
                   <button

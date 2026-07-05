@@ -119,36 +119,36 @@ export const DashboardPage = () => {
       value: toCurrency(totalRevenue),
       icon: 'fas fa-coins',
       tone: 'emerald',
-      subtitle: 'Total confirmed order value',
+      subtitle: t('admin.dashboardPage.totalConfirmedOrderValue'),
     },
     {
       label: t('dashboard.orders'),
       value: totalOrders,
       icon: 'fas fa-clipboard-check',
       tone: 'blue',
-      subtitle: `${toCurrency(totalOrders ? totalRevenue / totalOrders : 0)} avg order`,
+      subtitle: `${toCurrency(totalOrders ? totalRevenue / totalOrders : 0)} ${t('admin.dashboardPage.avgOrder')}`,
     },
     {
       label: t('dashboard.products'),
       value: products?.length ?? 0,
       icon: 'fas fa-box',
       tone: 'amber',
-      subtitle: `${categories?.length ?? 0} active categories`,
+      subtitle: `${categories?.length ?? 0} ${t('admin.dashboardPage.activeCategories')}`,
     },
     {
       label: t('dashboard.customers'),
       value: customers?.totalCount ?? 0,
       icon: 'fas fa-user-friends',
       tone: 'violet',
-      subtitle: 'Unique registered shoppers',
+      subtitle: t('admin.dashboardPage.uniqueRegisteredShoppers'),
     },
   ];
 
   const quickLinks = [
-    { to: '/admin/products', icon: 'fas fa-plus-circle', label: 'Add Product', description: 'Create a new item' },
-    { to: '/admin/orders', icon: 'fas fa-truck', label: 'Track Orders', description: 'Update fulfilment status' },
-    { to: '/admin/categories', icon: 'fas fa-layer-group', label: 'Manage Categories', description: 'Organise catalogue' },
-    { to: '/admin/users', icon: 'fas fa-user-shield', label: 'Manage Customers', description: 'Roles & accounts' },
+    { to: '/admin/products', icon: 'fas fa-plus-circle', label: t('admin.dashboardPage.addProduct'), description: t('admin.dashboardPage.addProductDescription') },
+    { to: '/admin/orders', icon: 'fas fa-truck', label: t('admin.dashboardPage.trackOrders'), description: t('admin.dashboardPage.trackOrdersDescription') },
+    { to: '/admin/categories', icon: 'fas fa-layer-group', label: t('admin.dashboardPage.manageCategories'), description: t('admin.dashboardPage.manageCategoriesDescription') },
+    { to: '/admin/users', icon: 'fas fa-user-shield', label: t('admin.dashboardPage.manageCustomers'), description: t('admin.dashboardPage.manageCustomersDescription') },
   ];
 
   const loading = categoriesLoading || productsLoading || ordersLoading || customersLoading;
@@ -194,7 +194,7 @@ export const DashboardPage = () => {
               <div className="d-flex align-items-center justify-content-between mb-3">
                 <div>
                   <h5 className="fw-semibold mb-0">{t('dashboard.revenueChart')}</h5>
-                  <small className="text-muted">Smoothed area chart of order totals</small>
+                  <small className="text-muted">{t('admin.dashboardPage.revenueChartSubtitle')}</small>
                 </div>
                 <span className="badge bg-primary-subtle text-primary">
                   <i className="fas fa-chart-area me-2" />
@@ -251,8 +251,8 @@ export const DashboardPage = () => {
                   <h5 className="fw-semibold mb-0">{t('dashboard.aiInsights')}</h5>
                   <small className="text-muted">
                     {aiInsights?.generatedAt
-                      ? `Generated ${new Date(aiInsights.generatedAt).toLocaleString()}`
-                      : 'Aggregated sales, stock, category, and promo signals'}
+                      ? t('admin.dashboardPage.generatedAt', { date: new Date(aiInsights.generatedAt).toLocaleString() })
+                      : t('admin.dashboardPage.aiInsightsDefaultSubtitle')}
                   </small>
                 </div>
                 <button
@@ -262,17 +262,17 @@ export const DashboardPage = () => {
                   disabled={aiInsightsFetching}
                 >
                   <i className="fas fa-rotate me-2" />
-                  {aiInsightsFetching ? 'Refreshing...' : 'Refresh'}
+                  {aiInsightsFetching ? t('admin.dashboardPage.refreshing') : t('admin.dashboardPage.refresh')}
                 </button>
               </div>
 
-              {aiInsightsLoading && <div className="text-muted small">Generating insights...</div>}
-              {aiInsightsError && <div className="alert alert-warning py-2">AI insights are temporarily unavailable.</div>}
+              {aiInsightsLoading && <div className="text-muted small">{t('admin.dashboardPage.generatingInsights')}</div>}
+              {aiInsightsError && <div className="alert alert-warning py-2">{t('admin.dashboardPage.aiInsightsUnavailable')}</div>}
               {aiInsights && (
                 <>
                   <p className="mb-3">{aiInsights.summary}</p>
                   <div className="d-flex flex-wrap gap-2 mb-3">
-                    <span className="badge bg-primary-subtle text-primary">Provider: {aiInsights.provider}</span>
+                    <span className="badge bg-primary-subtle text-primary">{t('admin.dashboardPage.provider', { provider: aiInsights.provider })}</span>
                     {aiInsights.metrics.slice(0, 3).map((metric) => (
                       <span key={metric.label} className="badge bg-light text-dark border">
                         {metric.label}: {metric.value}
@@ -301,8 +301,8 @@ export const DashboardPage = () => {
                   <h5 className="fw-semibold mb-0">{t('dashboard.securityInsights')}</h5>
                   <small className="text-muted">
                     {securityInsights?.generatedAt
-                      ? `Generated ${new Date(securityInsights.generatedAt).toLocaleString()}`
-                      : 'Rule-based risk signals summarized for review'}
+                      ? t('admin.dashboardPage.generatedAt', { date: new Date(securityInsights.generatedAt).toLocaleString() })
+                      : t('admin.dashboardPage.securityInsightsDefaultSubtitle')}
                   </small>
                 </div>
                 <button
@@ -312,12 +312,12 @@ export const DashboardPage = () => {
                   disabled={securityInsightsFetching}
                 >
                   <i className="fas fa-shield-alt me-2" />
-                  {securityInsightsFetching ? 'Refreshing...' : 'Refresh'}
+                  {securityInsightsFetching ? t('admin.dashboardPage.refreshing') : t('admin.dashboardPage.refresh')}
                 </button>
               </div>
 
-              {securityInsightsLoading && <div className="text-muted small">Checking security signals...</div>}
-              {securityInsightsError && <div className="alert alert-warning py-2">Security insights are temporarily unavailable.</div>}
+              {securityInsightsLoading && <div className="text-muted small">{t('admin.dashboardPage.checkingSecuritySignals')}</div>}
+              {securityInsightsError && <div className="alert alert-warning py-2">{t('admin.dashboardPage.securityInsightsUnavailable')}</div>}
               {securityInsights && (
                 <>
                   <div className="d-flex align-items-center gap-3 mb-3">
@@ -328,9 +328,9 @@ export const DashboardPage = () => {
                         'bg-danger': securityInsights.riskLevel === 'High',
                       })}
                     >
-                      {securityInsights.riskLevel} Risk
+                      {t('admin.dashboardPage.riskLevel', { level: securityInsights.riskLevel })}
                     </span>
-                    <span className="badge bg-light text-muted border">Provider: {securityInsights.provider}</span>
+                    <span className="badge bg-light text-muted border">{t('admin.dashboardPage.provider', { provider: securityInsights.provider })}</span>
                   </div>
                   <p>{securityInsights.summary}</p>
                   <div className="alert alert-secondary py-2">{securityInsights.recommendedAction}</div>
@@ -370,7 +370,7 @@ export const DashboardPage = () => {
                 <h5 className="fw-semibold mb-0">{t('dashboard.quickActions')}</h5>
                 <span className="badge bg-warning-subtle text-warning">
                   <i className="fas fa-bolt me-2" />
-                  Shortcuts
+                  {t('admin.dashboardPage.shortcuts')}
                 </span>
               </div>
               <div className="row g-3">
@@ -401,15 +401,15 @@ export const DashboardPage = () => {
             <div className="card-body">
               <div className="d-flex align-items-center justify-content-between mb-3">
                 <h5 className="fw-semibold mb-0">{t('dashboard.topTech')}</h5>
-                <small className="text-muted">Premium systems and components in the catalog</small>
+                <small className="text-muted">{t('admin.dashboardPage.topTechSubtitle')}</small>
               </div>
               <ul className="list-group list-group-flush">
-                {topProducts.length === 0 && <li className="list-group-item">No products available yet.</li>}
+                {topProducts.length === 0 && <li className="list-group-item">{t('admin.dashboardPage.noProductsYet')}</li>}
                 {topProducts.map((product) => (
                   <li key={product.name} className="list-group-item d-flex justify-content-between align-items-center">
                     <div>
                       <p className="mb-0 fw-semibold">{product.name}</p>
-                      <small className="text-muted">Performance catalog</small>
+                      <small className="text-muted">{t('admin.dashboardPage.performanceCatalog')}</small>
                     </div>
                     <span className="badge bg-primary-subtle text-primary">{toCurrency(product.price)}</span>
                   </li>
@@ -417,7 +417,7 @@ export const DashboardPage = () => {
               </ul>
               <div className="mt-3 text-muted small">
                 <i className="fas fa-info-circle me-2" />
-                Consider featuring premium systems and components on the storefront banner to boost sales.
+                {t('admin.dashboardPage.featureTip')}
               </div>
             </div>
           </div>

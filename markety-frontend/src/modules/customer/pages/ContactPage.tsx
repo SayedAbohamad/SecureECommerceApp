@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { showToast } from '../../../utils/toast';
 import { supportApi } from '../../../api';
 import { executeRecaptcha } from '../../../utils/recaptcha';
@@ -11,6 +12,7 @@ declare global {
 }
 
 export const ContactPage = () => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -54,7 +56,7 @@ export const ContactPage = () => {
     try {
       const recaptchaToken = await executeRecaptcha('submit_support');
       await supportApi.submit({ ...formData, recaptchaToken });
-      showToast.success('Thank you for your message! We will get back to you soon.');
+      showToast.success(t('contact.submitSuccess'));
       setFormData({
         name: '',
         email: '',
@@ -64,7 +66,7 @@ export const ContactPage = () => {
       });
     } catch (error) {
       console.error(error);
-      showToast.error('Failed to send your message. Please try again later.');
+      showToast.error(t('contact.submitError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -93,20 +95,20 @@ export const ContactPage = () => {
         }}
       >
         <h1 className="text-center text-white display-6 wow fadeInUp" data-wow-delay="0.1s">
-          Contact Us
+          {t('contact.pageTitle')}
         </h1>
         <ol className="breadcrumb justify-content-center mb-0 wow fadeInUp" data-wow-delay="0.3s">
           <li className="breadcrumb-item">
             <Link to="/" className="text-white">
-              Home
+              {t('contact.breadcrumbHome')}
             </Link>
           </li>
           <li className="breadcrumb-item">
             <Link to="/contact" className="text-white">
-              Pages
+              {t('contact.breadcrumbPages')}
             </Link>
           </li>
-          <li className="breadcrumb-item active text-white">Contact</li>
+          <li className="breadcrumb-item active text-white">{t('contact.breadcrumbContact')}</li>
         </ol>
       </div>
       {/* Single Page Header End */}
@@ -119,23 +121,22 @@ export const ContactPage = () => {
               <div className="col-12">
                 <div className="text-center mx-auto wow fadeInUp" data-wow-delay="0.1s" style={{ maxWidth: '900px' }}>
                   <h4 className="text-primary border-bottom border-primary border-2 d-inline-block pb-2">
-                    Get in touch
+                    {t('contact.getInTouch')}
                   </h4>
                   <p className="mb-5 fs-5 text-dark">
-                    We are here for you! how can we help, We are here for you!
+                    {t('contact.heroCopy')}
                   </p>
                 </div>
               </div>
               <div className="col-lg-7">
                 <h5 className="text-primary wow fadeInUp" data-wow-delay="0.1s">
-                  Let's Connect
+                  {t('contact.letsConnect')}
                 </h5>
                 <h1 className="display-5 mb-4 wow fadeInUp" data-wow-delay="0.3s">
-                  Send Your Message
+                  {t('contact.sendYourMessage')}
                 </h1>
                 <p className="mb-4 wow fadeInUp" data-wow-delay="0.5s">
-                  We'd love to hear from you! Send us a message and we'll respond as soon as possible. Whether you have a
-                  question about our products, need assistance with an order, or just want to say hello, we're here to help.
+                  {t('contact.introCopy')}
                 </p>
                 <form onSubmit={handleSubmit}>
                   <div className="row g-4 wow fadeInUp" data-wow-delay="0.1s">
@@ -146,12 +147,12 @@ export const ContactPage = () => {
                           className="form-control"
                           id="name"
                           name="name"
-                          placeholder="Your Name"
+                          placeholder={t('contact.yourName')}
                           value={formData.name}
                           onChange={handleChange}
                           required
                         />
-                        <label htmlFor="name">Your Name</label>
+                        <label htmlFor="name">{t('contact.yourName')}</label>
                       </div>
                     </div>
                     <div className="col-lg-12 col-xl-6">
@@ -161,12 +162,12 @@ export const ContactPage = () => {
                           className="form-control"
                           id="email"
                           name="email"
-                          placeholder="Your Email"
+                          placeholder={t('contact.yourEmail')}
                           value={formData.email}
                           onChange={handleChange}
                           required
                         />
-                        <label htmlFor="email">Your Email</label>
+                        <label htmlFor="email">{t('contact.yourEmail')}</label>
                       </div>
                     </div>
                     <div className="col-lg-12 col-xl-6">
@@ -176,12 +177,12 @@ export const ContactPage = () => {
                           className="form-control"
                           id="phone"
                           name="phone"
-                          placeholder="Phone"
+                          placeholder={t('contact.phonePlaceholder')}
                           value={formData.phone}
                           onChange={handleChange}
                           required
                         />
-                        <label htmlFor="phone">Your Phone</label>
+                        <label htmlFor="phone">{t('contact.yourPhone')}</label>
                       </div>
                     </div>
 
@@ -192,19 +193,19 @@ export const ContactPage = () => {
                           className="form-control"
                           id="subject"
                           name="subject"
-                          placeholder="Subject"
+                          placeholder={t('contact.subject')}
                           value={formData.subject}
                           onChange={handleChange}
                           required
                         />
-                        <label htmlFor="subject">Subject</label>
+                        <label htmlFor="subject">{t('contact.subject')}</label>
                       </div>
                     </div>
                     <div className="col-12">
                       <div className="form-floating">
                         <textarea
                           className="form-control"
-                          placeholder="Leave a message here"
+                          placeholder={t('contact.messagePlaceholder')}
                           id="message"
                           name="message"
                           style={{ height: '160px' }}
@@ -212,12 +213,12 @@ export const ContactPage = () => {
                           onChange={handleChange}
                           required
                         ></textarea>
-                        <label htmlFor="message">Message</label>
+                        <label htmlFor="message">{t('contact.message')}</label>
                       </div>
                     </div>
                     <div className="col-12">
                       <button type="submit" className="btn btn-primary w-100 py-3">
-                        Send Message
+                        {t('contact.sendMessage')}
                       </button>
                     </div>
                   </div>
@@ -235,8 +236,8 @@ export const ContactPage = () => {
                         <i className="fas fa-map-marker-alt fa-2x text-primary"></i>
                       </div>
                       <div>
-                        <h4>Address</h4>
-                        <p className="mb-2">10th of Ramadan, Cairo, Egypt</p>
+                        <h4>{t('contact.addressHeading')}</h4>
+                        <p className="mb-2">{t('contact.addressValue')}</p>
                       </div>
                     </div>
                   </div>
@@ -249,8 +250,8 @@ export const ContactPage = () => {
                         <i className="fas fa-envelope fa-2x text-primary"></i>
                       </div>
                       <div>
-                        <h4>Mail Us</h4>
-                        <p className="mb-2">info@markety.com</p>
+                        <h4>{t('contact.mailUsHeading')}</h4>
+                        <p className="mb-2">{t('contact.mailUsValue')}</p>
                       </div>
                     </div>
                   </div>
@@ -263,8 +264,8 @@ export const ContactPage = () => {
                         <i className="fa fa-phone-alt fa-2x text-primary"></i>
                       </div>
                       <div>
-                        <h4>Telephone</h4>
-                        <p className="mb-2">(+20) 100 000 0000</p>
+                        <h4>{t('contact.telephoneHeading')}</h4>
+                        <p className="mb-2">{t('contact.telephoneValue')}</p>
                       </div>
                     </div>
                   </div>
@@ -277,8 +278,8 @@ export const ContactPage = () => {
                         <i className="fab fa-firefox-browser fa-2x text-primary"></i>
                       </div>
                       <div>
-                        <h4>Website</h4>
-                        <p className="mb-2">www.markety.com</p>
+                        <h4>{t('contact.websiteHeading')}</h4>
+                        <p className="mb-2">{t('contact.websiteValue')}</p>
                       </div>
                     </div>
                   </div>

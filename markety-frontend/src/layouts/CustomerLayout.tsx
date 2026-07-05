@@ -569,57 +569,57 @@ export const CustomerLayout = () => {
                 </div>
               </div>
               <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem', lineHeight: '1.7' }}>
-                Your destination for laptops, gaming PCs, components, monitors, storage, and accessories with fast delivery and secure shopping.
+                {t('footer.description')}
               </p>
               <div className="d-flex gap-3 mt-3">
-                <button type="button" aria-label="Facebook" className="d-flex align-items-center justify-content-center border-0" style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', color: '#fff', transition: 'all 0.3s' }}>
+                <button type="button" aria-label={t('footer.facebookAria')} className="d-flex align-items-center justify-content-center border-0" style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', color: '#fff', transition: 'all 0.3s' }}>
                   <i className="fab fa-facebook-f" />
                 </button>
-                <button type="button" aria-label="Twitter" className="d-flex align-items-center justify-content-center border-0" style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', color: '#fff' }}>
+                <button type="button" aria-label={t('footer.twitterAria')} className="d-flex align-items-center justify-content-center border-0" style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', color: '#fff' }}>
                   <i className="fab fa-twitter" />
                 </button>
-                <button type="button" aria-label="Instagram" className="d-flex align-items-center justify-content-center border-0" style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', color: '#fff' }}>
+                <button type="button" aria-label={t('footer.instagramAria')} className="d-flex align-items-center justify-content-center border-0" style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', color: '#fff' }}>
                   <i className="fab fa-instagram" />
                 </button>
               </div>
             </div>
 
             <div className="col-lg-2 col-md-4">
-              <h6 className="text-white fw-bold mb-3 text-uppercase" style={{ fontSize: '0.8rem', letterSpacing: '1px' }}>Quick Links</h6>
+              <h6 className="text-white fw-bold mb-3 text-uppercase" style={{ fontSize: '0.8rem', letterSpacing: '1px' }}>{t('footer.quickLinks')}</h6>
               <ul className="list-unstyled" style={{ fontSize: '0.9rem' }}>
-                <li className="mb-2"><NavLink to="/" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>Home</NavLink></li>
-                <li className="mb-2"><NavLink to="/shop" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>Shop</NavLink></li>
-                <li className="mb-2"><NavLink to="/contact" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>Contact Us</NavLink></li>
-                <li className="mb-2"><NavLink to="/orders" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>My Orders</NavLink></li>
+                <li className="mb-2"><NavLink to="/" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>{t('footer.linkHome')}</NavLink></li>
+                <li className="mb-2"><NavLink to="/shop" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>{t('footer.linkShop')}</NavLink></li>
+                <li className="mb-2"><NavLink to="/contact" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>{t('footer.linkContact')}</NavLink></li>
+                <li className="mb-2"><NavLink to="/orders" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>{t('footer.linkOrders')}</NavLink></li>
               </ul>
             </div>
 
             <div className="col-lg-3 col-md-4">
-              <h6 className="text-white fw-bold mb-3 text-uppercase" style={{ fontSize: '0.8rem', letterSpacing: '1px' }}>Contact Info</h6>
+              <h6 className="text-white fw-bold mb-3 text-uppercase" style={{ fontSize: '0.8rem', letterSpacing: '1px' }}>{t('footer.contactInfo')}</h6>
               <ul className="list-unstyled" style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem' }}>
                 <li className="mb-2">
                   <i className="fas fa-map-marker-alt me-2" style={{ color: '#5B3DC8' }} />
-                  10th of Ramadan, Cairo, Egypt
+                  {t('footer.address')}
                 </li>
                 <li className="mb-2">
                   <i className="fas fa-phone-alt me-2" style={{ color: '#5B3DC8' }} />
-                  +20 100 000 0000
+                  {t('footer.phone')}
                 </li>
                 <li className="mb-2">
                   <i className="fas fa-envelope me-2" style={{ color: '#5B3DC8' }} />
-                  contact@markety.com
+                  {t('footer.email')}
                 </li>
               </ul>
             </div>
 
             <div className="col-lg-3 col-md-4">
-              <h6 className="text-white fw-bold mb-3 text-uppercase" style={{ fontSize: '0.8rem', letterSpacing: '1px' }}>Newsletter</h6>
-              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem' }}>Subscribe for exclusive deals, new arrivals & updates.</p>
+              <h6 className="text-white fw-bold mb-3 text-uppercase" style={{ fontSize: '0.8rem', letterSpacing: '1px' }}>{t('footer.newsletter')}</h6>
+              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem' }}>{t('footer.newsletterDescription')}</p>
               <form className="d-flex gap-2">
                 <input
                   type="email"
                   className="form-control"
-                  placeholder="Email Address"
+                  placeholder={t('footer.emailPlaceholder')}
                   style={{
                     background: 'rgba(255,255,255,0.08)',
                     border: '1px solid rgba(255,255,255,0.15)',
@@ -639,7 +639,7 @@ export const CustomerLayout = () => {
                     border: 'none',
                   }}
                 >
-                  Subscribe
+                  {t('footer.subscribe')}
                 </button>
               </form>
             </div>
@@ -647,7 +647,7 @@ export const CustomerLayout = () => {
         </Container>
         <div style={{ background: 'rgba(0,0,0,0.3)' }} className="text-center py-3">
           <small style={{ color: 'rgba(255,255,255,0.5)' }}>
-            &copy; {new Date().getFullYear()} Markety. All rights reserved. | Shop Smart, Live Better
+            {t('footer.copyright', { year: new Date().getFullYear() })}
           </small>
         </div>
       </footer>

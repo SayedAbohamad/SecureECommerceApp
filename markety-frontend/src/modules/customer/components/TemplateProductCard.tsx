@@ -5,6 +5,7 @@ import { formatCurrencyEGP } from '../../../utils/currency';
 import { useWishlist } from '../../../hooks/useWishlist';
 import { useAuth } from '../../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 interface TemplateProductCardProps {
   product: Product;
@@ -14,6 +15,7 @@ interface TemplateProductCardProps {
 }
 
 export const TemplateProductCard = ({ product, onAddToCart, showBadge = false, delay = '0.1s' }: TemplateProductCardProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const navigate = useNavigate();
@@ -28,13 +30,13 @@ export const TemplateProductCard = ({ product, onAddToCart, showBadge = false, d
     }
     const wasInWishlist = inWishlist;
     toggleWishlist(product);
-    
+
     // Show toast notification
     const { showToast } = await import('../../../utils/toast');
     if (wasInWishlist) {
-      showToast.success('Item removed from wishlist');
+      showToast.success(t('productCard.itemRemovedFromWishlist'));
     } else {
-      showToast.success('Item added to wishlist');
+      showToast.success(t('productCard.itemAddedToWishlist'));
     }
   };
 
@@ -48,8 +50,8 @@ export const TemplateProductCard = ({ product, onAddToCart, showBadge = false, d
             alt={product.name}
             style={{ height: '100%', width: '100%', objectFit: 'contain', background: '#050816' }}
           />
-          {showBadge === 'new' && <div className="product-new">New</div>}
-          {showBadge === 'sale' && <div className="product-sale">Sale</div>}
+          {showBadge === 'new' && <div className="product-new">{t('productCard.new')}</div>}
+          {showBadge === 'sale' && <div className="product-sale">{t('productCard.sale')}</div>}
           <div className="product-details">
             <Link to={`/product/${product.id}`}>
               <i className="fa fa-eye fa-1x"></i>
@@ -78,7 +80,7 @@ export const TemplateProductCard = ({ product, onAddToCart, showBadge = false, d
           className="btn btn-primary border-secondary rounded-pill py-2 px-4 mb-4"
           onClick={() => onAddToCart?.(product)}
         >
-          <i className="fas fa-shopping-cart me-2"></i> Add To Cart
+          <i className="fas fa-shopping-cart me-2"></i> {t('productCard.addToCartButton')}
         </button>
         <div className="d-flex justify-content-between align-items-center">
           <div className="d-flex">
@@ -97,7 +99,7 @@ export const TemplateProductCard = ({ product, onAddToCart, showBadge = false, d
             <button
               className={`text-primary d-flex align-items-center justify-content-center me-0 border-0 bg-transparent p-0 ${inWishlist ? 'text-danger' : ''}`}
               onClick={handleWishlistClick}
-              title={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+              title={inWishlist ? t('productCard.removeFromWishlist') : t('productCard.addToWishlist')}
               type="button"
             >
               <span className="rounded-circle btn-sm-square border">

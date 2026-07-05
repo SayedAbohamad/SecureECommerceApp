@@ -5,6 +5,7 @@ import { formatCurrencyEGP } from '../../../utils/currency';
 import { useWishlist } from '../../../hooks/useWishlist';
 import { useAuth } from '../../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 interface BestsellerProductCardProps {
   product: Product;
@@ -13,6 +14,7 @@ interface BestsellerProductCardProps {
 }
 
 export const BestsellerProductCard = ({ product, onAddToCart, delay = '0.1s' }: BestsellerProductCardProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const navigate = useNavigate();
@@ -27,13 +29,13 @@ export const BestsellerProductCard = ({ product, onAddToCart, delay = '0.1s' }: 
     }
     const wasInWishlist = inWishlist;
     toggleWishlist(product);
-    
+
     // Show toast notification
     const { showToast } = await import('../../../utils/toast');
     if (wasInWishlist) {
-      showToast.success('Item removed from wishlist');
+      showToast.success(t('productCard.itemRemovedFromWishlist'));
     } else {
-      showToast.success('Item added to wishlist');
+      showToast.success(t('productCard.itemAddedToWishlist'));
     }
   };
 
@@ -81,7 +83,7 @@ export const BestsellerProductCard = ({ product, onAddToCart, delay = '0.1s' }: 
           className="btn btn-primary border-secondary rounded-pill py-2 px-4"
           onClick={() => onAddToCart?.(product)}
         >
-          <i className="fas fa-shopping-cart me-2"></i> Add To Cart
+          <i className="fas fa-shopping-cart me-2"></i> {t('productCard.addToCartButton')}
         </button>
         <div className="d-flex">
           <Link to={`/product/${product.id}`} className="text-primary d-flex align-items-center justify-content-center me-3">
@@ -92,7 +94,7 @@ export const BestsellerProductCard = ({ product, onAddToCart, delay = '0.1s' }: 
           <button
             className={`text-primary d-flex align-items-center justify-content-center me-0 border-0 bg-transparent p-0 ${inWishlist ? 'text-danger' : ''}`}
             onClick={handleWishlistClick}
-            title={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+            title={inWishlist ? t('productCard.removeFromWishlist') : t('productCard.addToWishlist')}
             type="button"
           >
             <span className="rounded-circle btn-sm-square border">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { authApi } from '../../api';
 
 interface GoogleAuthButtonProps {
@@ -11,7 +12,7 @@ let googleScriptPromise: Promise<void> | null = null;
 let initializedClientId: string | null = null;
 let activeCredentialHandler: ((credential: string) => void) | null = null;
 
-const loadGoogleIdentityScript = () => {
+const loadGoogleIdentityScript = (unableToLoadMessage: string, notInitializedMessage: string) => {
   if (window.google?.accounts?.id) return Promise.resolve();
   if (googleScriptPromise) return googleScriptPromise;
 
@@ -22,12 +23,12 @@ const loadGoogleIdentityScript = () => {
 
     const handleReady = () => {
       if (window.google?.accounts?.id) resolve();
-      else reject(new Error('Google Identity Services did not initialize.'));
+      else reject(new Error(notInitializedMessage));
     };
 
     if (existing) {
       existing.addEventListener('load', handleReady, { once: true });
-      existing.addEventListener('error', () => reject(new Error('Unable to load Google Sign-In.')), {
+      existing.addEventListener('error', () => reject(new Error(unableToLoadMessage)), {
         once: true,
       });
       window.setTimeout(handleReady, 100);
@@ -39,7 +40,7 @@ const loadGoogleIdentityScript = () => {
     script.async = true;
     script.defer = true;
     script.onload = handleReady;
-    script.onerror = () => reject(new Error('Unable to load Google Sign-In.'));
+    script.onerror = () => reject(new Error(unableToLoadMessage));
     document.head.appendChild(script);
   }).catch((error) => {
     googleScriptPromise = null;
@@ -50,10 +51,11 @@ const loadGoogleIdentityScript = () => {
 };
 
 export const GoogleAuthButton = ({ mode, onCredential, busy = false }: GoogleAuthButtonProps) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const credentialHandlerRef = useRef(onCredential);
   const [status, setStatus] = useState<'loading' | 'ready' | 'disabled' | 'error'>('loading');
-  const [message, setMessage] = useState('Loading Google Sign-In…');
+  const [message, setMessage] = useState(t('googleAuth.loading'));
   const [showConfigurationHint, setShowConfigurationHint] = useState(false);
 
   useEffect(() => {
@@ -70,11 +72,11 @@ export const GoogleAuthButton = ({ mode, onCredential, busy = false }: GoogleAut
 
         if (!config.enabled || !config.clientId) {
           setStatus('disabled');
-          setMessage('Add the Google OAuth Client ID to enable account selection.');
+          setMessage(t('googleAuth.configHint'));
           return;
         }
 
-        await loadGoogleIdentityScript();
+        await loadGoogleIdentityScript(t('googleAuth.unableToLoad'), t('googleAuth.notInitialized'));
         if (cancelled || !containerRef.current || !window.google?.accounts?.id) return;
 
         activeCredentialHandler = (credential) => {
@@ -106,7 +108,7 @@ export const GoogleAuthButton = ({ mode, onCredential, busy = false }: GoogleAut
       } catch (error) {
         if (cancelled) return;
         setStatus('error');
-        setMessage(error instanceof Error ? error.message : 'Unable to load Google Sign-In.');
+        setMessage(error instanceof Error ? error.message : t('googleAuth.unableToLoad'));
       }
     };
 
@@ -115,6 +117,7 @@ export const GoogleAuthButton = ({ mode, onCredential, busy = false }: GoogleAut
       cancelled = true;
       activeCredentialHandler = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
   return (
@@ -122,7 +125,7 @@ export const GoogleAuthButton = ({ mode, onCredential, busy = false }: GoogleAut
       <div
         ref={containerRef}
         className="mk-google-auth__button"
-        aria-label={mode === 'signin' ? 'Sign in with Google' : 'Sign up with Google'}
+        aria-label={mode === 'signin' ? t('googleAuth.signInWith') : t('googleAuth.signUpWith')}
       />
       {status === 'disabled' && (
         <>
@@ -132,7 +135,7 @@ export const GoogleAuthButton = ({ mode, onCredential, busy = false }: GoogleAut
             onClick={() => setShowConfigurationHint(true)}
           >
             <i className="fab fa-google" aria-hidden="true" />
-            <span>Google</span>
+            <span>{t('googleAuth.google')}</span>
           </button>
           {showConfigurationHint && (
             <div className="mk-google-auth__hint" role="alert">{message}</div>
@@ -149,7 +152,7 @@ export const GoogleAuthButton = ({ mode, onCredential, busy = false }: GoogleAut
       {busy && (
         <div className="mk-google-auth__busy" aria-live="polite">
           <span className="mk-login-spinner" aria-hidden="true" />
-          Verifying Google account…
+          {t('googleAuth.verifyingAccount')}
         </div>
       )}
     </div>

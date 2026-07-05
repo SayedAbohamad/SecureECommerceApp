@@ -1,12 +1,14 @@
 import { FormEvent, useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { authApi } from '../../api/auth';
 import { AuthScene } from '../../components/visuals/AuthScene';
 import Swal from 'sweetalert2';
 import { AxiosError } from 'axios';
 
 export const ResetPasswordPage = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -26,10 +28,10 @@ export const ResetPasswordPage = () => {
 
     if (!email || !token) {
       Swal.fire({
-        title: 'Invalid Reset Link',
-        text: 'The password reset link is invalid or incomplete.',
+        title: t('auth.invalidResetLinkTitle'),
+        text: t('auth.invalidResetLinkText'),
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       }).then(() => {
         navigate('/forgot-password');
@@ -42,28 +44,28 @@ export const ResetPasswordPage = () => {
       email: email,
       token: token
     }));
-  }, [searchParams, navigate]);
+  }, [searchParams, navigate, t]);
 
   const getPasswordPolicyStatus = (password: string) => {
     return [
       {
-        label: 'At least 8 characters',
+        label: t('auth.passwordPolicy8Chars'),
         passed: password.length >= 8,
       },
       {
-        label: 'One uppercase letter',
+        label: t('auth.passwordPolicyUppercase'),
         passed: /[A-Z]/.test(password),
       },
       {
-        label: 'One lowercase letter',
+        label: t('auth.passwordPolicyLowercase'),
         passed: /[a-z]/.test(password),
       },
       {
-        label: 'One number',
+        label: t('auth.passwordPolicyNumber'),
         passed: /[0-9]/.test(password),
       },
       {
-        label: 'One special character (!@#$%^&*...)',
+        label: t('auth.passwordPolicySpecial'),
         passed: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password),
       },
     ];
@@ -75,35 +77,35 @@ export const ResetPasswordPage = () => {
     if (password.length < 8) {
       return {
         isValid: false,
-        message: 'Password must be at least 8 characters long.',
+        message: t('auth.passwordMinLength'),
       };
     }
 
     if (!/[A-Z]/.test(password)) {
       return {
         isValid: false,
-        message: 'Password must contain at least one uppercase letter.',
+        message: t('auth.passwordNeedsUppercase'),
       };
     }
 
     if (!/[a-z]/.test(password)) {
       return {
         isValid: false,
-        message: 'Password must contain at least one lowercase letter.',
+        message: t('auth.passwordNeedsLowercase'),
       };
     }
 
     if (!/[0-9]/.test(password)) {
       return {
         isValid: false,
-        message: 'Password must contain at least one number.',
+        message: t('auth.passwordNeedsNumber'),
       };
     }
 
     if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
       return {
         isValid: false,
-        message: 'Password must contain at least one special character (!@#$%^&*...).',
+        message: t('auth.passwordNeedsSpecial'),
       };
     }
 
@@ -116,10 +118,10 @@ export const ResetPasswordPage = () => {
     // Check if passwords match
     if (formState.password !== formState.confirmPassword) {
       await Swal.fire({
-        title: 'Password Mismatch',
-        text: 'Passwords do not match. Please try again.',
+        title: t('auth.passwordMismatchTitle'),
+        text: t('auth.passwordMismatchText'),
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
       return;
@@ -129,10 +131,10 @@ export const ResetPasswordPage = () => {
     const passwordValidation = validatePasswordStrength(formState.password);
     if (!passwordValidation.isValid) {
       await Swal.fire({
-        title: 'Weak Password',
-        html: `<p>${passwordValidation.message}</p><p class="mt-2"><strong>Password requirements:</strong></p><ul class="text-start mt-2"><li>At least 8 characters</li><li>One uppercase letter</li><li>One lowercase letter</li><li>One number</li><li>One special character</li></ul>`,
+        title: t('auth.weakPasswordTitle'),
+        html: `<p>${passwordValidation.message}</p><p class="mt-2"><strong>${t('auth.weakPasswordRequirements')}</strong></p><ul class="text-start mt-2"><li>${t('auth.passwordPolicy8Chars')}</li><li>${t('auth.passwordPolicyUppercase')}</li><li>${t('auth.passwordPolicyLowercase')}</li><li>${t('auth.passwordPolicyNumber')}</li><li>${t('auth.passwordPolicySpecial')}</li></ul>`,
         icon: 'warning',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
       return;
@@ -147,21 +149,21 @@ export const ResetPasswordPage = () => {
       });
 
       await Swal.fire({
-        title: 'Password Reset Successful',
-        text: 'Your password has been reset successfully. You can now log in with your new password.',
+        title: t('auth.passwordResetSuccessTitle'),
+        text: t('auth.passwordResetSuccessText'),
         icon: 'success',
-        confirmButtonText: 'Go to Login',
+        confirmButtonText: t('auth.goToLogin'),
         confirmButtonColor: '#5B3DC8',
       });
 
       navigate('/login');
     } catch (err) {
       console.error(err);
-      let errorMessage = 'Unable to reset password. Please try again.';
+      let errorMessage = t('auth.unableToResetPassword');
 
       if (err instanceof AxiosError) {
         if (!err.response) {
-          errorMessage = 'Failed to connect to the server. Please check your internet connection and try again.';
+          errorMessage = t('auth.connectionError');
         } else if (err.response?.data) {
           const responseData = err.response.data;
           if (typeof responseData === 'string') {
@@ -177,10 +179,10 @@ export const ResetPasswordPage = () => {
       }
 
       await Swal.fire({
-        title: 'Reset Failed',
+        title: t('auth.resetFailedTitle'),
         text: errorMessage,
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
     } finally {
@@ -197,28 +199,28 @@ export const ResetPasswordPage = () => {
           <AuthScene accentColor="#7C5FE0" lightColor="#FF6B35" rotation={[0.4, -0.3, 0.1]} />
         </div>
         <div className="login-hero__overlay" />
-        <img src={heroImage} alt="Markety shopping" className="login-hero__image" />
+        <img src={heroImage} alt={t('auth.marketyShoppingAlt')} className="login-hero__image" />
         <div className="login-hero__content">
           <span className="badge rounded-pill px-3 py-2 text-uppercase bg-white text-primary mb-3 shadow-sm">
             <i className="fas fa-lock me-2" />
-            New Password
+            {t('auth.newPasswordBadge')}
           </span>
-          <h1 className="display-6 fw-bold mb-3 text-white">Set New Password</h1>
+          <h1 className="display-6 fw-bold mb-3 text-white">{t('auth.setNewPassword')}</h1>
           <p className="fs-6 text-white-75 mb-4">
-            Create a strong password for your Markety account.
+            {t('auth.resetHeroCopy')}
           </p>
           <ul className="login-hero__list">
             <li>
               <i className="fas fa-shield-alt me-2 text-warning" />
-              Secure password requirements
+              {t('auth.secureRequirementsItem')}
             </li>
             <li>
               <i className="fas fa-check-circle me-2 text-warning" />
-              Must meet all criteria
+              {t('auth.meetAllCriteriaItem')}
             </li>
             <li>
               <i className="fas fa-key me-2 text-warning" />
-              Keep your account safe
+              {t('auth.keepAccountSafeItem')}
             </li>
           </ul>
         </div>
@@ -241,13 +243,13 @@ export const ResetPasswordPage = () => {
               />
               <img src="/Marketylogo.jpeg" alt="Markety" className="auth-brand__logo" />
             </motion.div>
-            <h2 className="fw-semibold mb-1">Create New Password</h2>
-            <p className="text-muted">Enter a strong password for your account.</p>
+            <h2 className="fw-semibold mb-1">{t('auth.createNewPassword')}</h2>
+            <p className="text-muted">{t('auth.resetFormCopy')}</p>
           </div>
 
           <form className="d-flex flex-column gap-3" onSubmit={handleSubmit}>
             <div className="form-floating-with-icon">
-              <label className="form-label text-muted small">New Password</label>
+              <label className="form-label text-muted small">{t('auth.newPasswordLabel')}</label>
               <div className="input-icon">
                 <span className="icon">
                   <i className="fas fa-lock" />
@@ -255,7 +257,7 @@ export const ResetPasswordPage = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   className="form-control form-control-lg"
-                  placeholder="Create a secure password"
+                  placeholder={t('auth.createSecurePassword')}
                   value={formState.password}
                   onChange={(event) => setFormState((prev) => ({ ...prev, password: event.target.value }))}
                   required
@@ -265,7 +267,7 @@ export const ResetPasswordPage = () => {
                   type="button"
                   className="toggle-visibility"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
                   <i className={showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'} />
                 </button>
@@ -281,7 +283,7 @@ export const ResetPasswordPage = () => {
             </div>
 
             <div className="form-floating-with-icon">
-              <label className="form-label text-muted small">Confirm New Password</label>
+              <label className="form-label text-muted small">{t('auth.confirmNewPasswordLabel')}</label>
               <div className="input-icon">
                 <span className="icon">
                   <i className="fas fa-shield-alt" />
@@ -289,7 +291,7 @@ export const ResetPasswordPage = () => {
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   className="form-control form-control-lg"
-                  placeholder="Repeat your password"
+                  placeholder={t('auth.repeatPassword')}
                   value={formState.confirmPassword}
                   onChange={(event) => setFormState((prev) => ({ ...prev, confirmPassword: event.target.value }))}
                   required
@@ -298,7 +300,7 @@ export const ResetPasswordPage = () => {
                   type="button"
                   className="toggle-visibility"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
                   <i className={showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'} />
                 </button>
@@ -309,11 +311,11 @@ export const ResetPasswordPage = () => {
               {isSubmitting ? (
                 <>
                   <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
-                  Resetting password…
+                  {t('auth.resettingPassword')}
                 </>
               ) : (
                 <>
-                  Reset Password <i className="fas fa-key ms-2" />
+                  {t('auth.resetPasswordButton')} <i className="fas fa-key ms-2" />
                 </>
               )}
             </button>

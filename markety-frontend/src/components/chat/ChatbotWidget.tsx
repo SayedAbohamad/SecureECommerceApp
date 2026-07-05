@@ -2,6 +2,7 @@ import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, Variants } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { assistantApi, cartApi } from '../../api';
 import { AssistantAction, AssistantChatResponse, AssistantProduct, Product } from '../../types';
 import { resolveImageUrl } from '../../utils/media';
@@ -15,20 +16,6 @@ interface ChatMessage {
   content: string;
   response?: AssistantChatResponse;
 }
-
-const welcomeMessage: ChatMessage = {
-  id: 'welcome',
-  role: 'assistant',
-  content:
-    "Hi! I'm Markety AI. I can find and compare products, add items to your cart or wishlist, track orders, and help you shop securely. ممكن تكلمني بالعربي كمان.",
-};
-
-const quickPrompts = [
-  { icon: 'fa-search', label: 'Smart search', prompt: 'رشحلي أفضل لابتوب للألعاب تحت 50000 جنيه' },
-  { icon: 'fa-balance-scale', label: 'Compare', prompt: 'قارن بين أفضل كارتين شاشة متاحين' },
-  { icon: 'fa-truck', label: 'Track order', prompt: 'عايز أتتبع آخر طلب ليا' },
-  { icon: 'fa-shield-alt', label: 'Security', prompt: 'إزاي أحمي حسابي وعمليات الدفع؟' },
-];
 
 const panelVariants = {
   hidden: { x: '-105%', opacity: 0 },
@@ -59,6 +46,18 @@ const formatPrice = (price: number) =>
   });
 
 export const ChatbotWidget = () => {
+  const { t } = useTranslation();
+  const welcomeMessage: ChatMessage = {
+    id: 'welcome',
+    role: 'assistant',
+    content: t('chatbot.welcomeMessage'),
+  };
+  const quickPrompts = [
+    { icon: 'fa-search', label: t('chatbot.quickPromptSmartSearchLabel'), prompt: t('chatbot.quickPromptSmartSearchPrompt') },
+    { icon: 'fa-balance-scale', label: t('chatbot.quickPromptCompareLabel'), prompt: t('chatbot.quickPromptComparePrompt') },
+    { icon: 'fa-truck', label: t('chatbot.quickPromptTrackOrderLabel'), prompt: t('chatbot.quickPromptTrackOrderPrompt') },
+    { icon: 'fa-shield-alt', label: t('chatbot.quickPromptSecurityLabel'), prompt: t('chatbot.quickPromptSecurityPrompt') },
+  ];
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage]);
@@ -119,11 +118,11 @@ export const ChatbotWidget = () => {
           role: 'assistant',
           content: isRateLimited
             ? containsArabic(content)
-              ? 'إنت بتبعت رسائل بسرعة شوية. استنى لحظة وجرب تاني.'
-              : 'You are sending messages too quickly. Please wait a moment and try again.'
+              ? t('chatbot.rateLimitedAr')
+              : t('chatbot.rateLimitedEn')
             : containsArabic(content)
-              ? 'حصلت مشكلة مؤقتة في الاتصال بالمساعد. جرّب تاني بعد لحظة.'
-              : 'I could not reach the assistant service. Please try again in a moment.',
+              ? t('chatbot.connectionErrorAr')
+              : t('chatbot.connectionErrorEn'),
         },
       ]);
     } finally {
@@ -158,20 +157,20 @@ export const ChatbotWidget = () => {
       (item) => item.id === action.productId,
     );
     if (!product) {
-      showToast.error('The selected product is no longer available.');
+      showToast.error(t('chatbot.productUnavailable'));
       return;
     }
 
     if (!user) {
-      addSystemMessage('Please sign in before changing your cart or wishlist.');
+      addSystemMessage(t('chatbot.signInRequired'));
       return;
     }
 
     if (action.requiresConfirmation) {
       const confirmed = await showConfirm(
-        action.type === 'add_to_cart' ? 'Add to cart?' : 'Add to wishlist?',
+        action.type === 'add_to_cart' ? t('chatbot.addToCartConfirmTitle') : t('chatbot.addToWishlistConfirmTitle'),
         `${product.name}${action.size ? ` — ${action.size}` : ''}`,
-        'Confirm',
+        t('chatbot.confirmButton'),
       );
       if (!confirmed) return;
     }
@@ -185,24 +184,24 @@ export const ChatbotWidget = () => {
           size: action.size || undefined,
         });
         await queryClient.invalidateQueries({ queryKey: ['cart'] });
-        showToast.success(`${product.name} added to your cart.`);
-        addSystemMessage(`Done — ${product.name} was added to your cart securely.`);
+        showToast.success(t('chatbot.addedToCartToast', { name: product.name }));
+        addSystemMessage(t('chatbot.addedToCartMessage', { name: product.name }));
       } else {
         if (isInWishlist(product.id)) {
-          addSystemMessage(`${product.name} is already in your wishlist.`);
+          addSystemMessage(t('chatbot.alreadyInWishlist', { name: product.name }));
         } else {
           addToWishlist(toProduct(product));
-          showToast.success(`${product.name} added to your wishlist.`);
-          addSystemMessage(`Done — ${product.name} was added to your wishlist.`);
+          showToast.success(t('chatbot.addedToWishlistToast', { name: product.name }));
+          addSystemMessage(t('chatbot.addedToWishlistMessage', { name: product.name }));
         }
       }
     } catch (error: any) {
       const message =
         error?.response?.data?.message ||
         (typeof error?.response?.data === 'string' ? error.response.data : null) ||
-        'The action could not be completed.';
+        t('chatbot.actionFailedDefault');
       showToast.error(message);
-      addSystemMessage(`I couldn't complete that action: ${message}`);
+      addSystemMessage(t('chatbot.actionFailedMessage', { message }));
     } finally {
       setExecutingAction(null);
     }
@@ -235,8 +234,8 @@ export const ChatbotWidget = () => {
               <i className="fas fa-robot" />
             </span>
             <span>
-              <strong>Markety AI</strong>
-              <small>Shopping Assistant</small>
+              <strong>{t('chatbot.toggleName')}</strong>
+              <small>{t('chatbot.toggleTagline')}</small>
             </span>
             <span className="chatbot-online-dot" />
           </motion.button>
@@ -249,7 +248,7 @@ export const ChatbotWidget = () => {
             <motion.button
               type="button"
               className="chatbot-backdrop"
-              aria-label="Close AI assistant"
+              aria-label={t('chatbot.closeAria')}
               onClick={() => setOpen(false)}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -262,7 +261,7 @@ export const ChatbotWidget = () => {
               initial="hidden"
               animate="visible"
               exit="exit"
-              aria-label="Markety AI Shopping Assistant"
+              aria-label={t('chatbot.panelAria')}
             >
               <header className="chatbot-header">
                 <div className="chatbot-brand">
@@ -271,11 +270,11 @@ export const ChatbotWidget = () => {
                   </div>
                   <div>
                     <div className="chatbot-title-row">
-                      <strong>Markety AI</strong>
-                      <span className="chatbot-live-badge">LIVE</span>
+                      <strong>{t('chatbot.toggleName')}</strong>
+                      <span className="chatbot-live-badge">{t('chatbot.liveBadge')}</span>
                     </div>
                     <small>
-                      <span className="chatbot-status-dot" /> Shopping & Security Assistant
+                      <span className="chatbot-status-dot" /> {t('chatbot.headerTagline')}
                     </small>
                   </div>
                 </div>
@@ -285,12 +284,12 @@ export const ChatbotWidget = () => {
                     onClick={() => {
                       setMessages([welcomeMessage]);
                     }}
-                    aria-label="Start new conversation"
-                    title="New conversation"
+                    aria-label={t('chatbot.newConversationAria')}
+                    title={t('chatbot.newConversationTitle')}
                   >
                     <i className="fas fa-redo" />
                   </button>
-                  <button type="button" onClick={() => setOpen(false)} aria-label="Close chat">
+                  <button type="button" onClick={() => setOpen(false)} aria-label={t('chatbot.closeChatAria')}>
                     <i className="fas fa-times" />
                   </button>
                 </div>
@@ -344,7 +343,7 @@ export const ChatbotWidget = () => {
                                 <div className="chat-product-meta">
                                   <span>{formatPrice(product.price)}</span>
                                   <em className={product.stock > 0 ? 'in-stock' : 'out-stock'}>
-                                    {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
+                                    {product.stock > 0 ? t('chatbot.inStock', { count: product.stock }) : t('chatbot.outOfStock')}
                                   </em>
                                 </div>
                                 <div className="chat-product-buttons">
@@ -355,7 +354,7 @@ export const ChatbotWidget = () => {
                                       setOpen(false);
                                     }}
                                   >
-                                    View
+                                    {t('chatbot.viewProduct')}
                                   </button>
                                   <button
                                     type="button"
@@ -363,7 +362,7 @@ export const ChatbotWidget = () => {
                                     onClick={() => {
                                       if (product.sizes.length > 0) {
                                         addSystemMessage(
-                                          `${product.name} has size/options. Open the product page and choose the option you want before adding it to cart.`,
+                                          t('chatbot.productHasOptions', { name: product.name }),
                                         );
                                         return;
                                       }
@@ -375,7 +374,7 @@ export const ChatbotWidget = () => {
                                           productId: product.id,
                                           quantity: 1,
                                           size: null,
-                                          label: `Add ${product.name} to cart`,
+                                          label: t('chatbot.addToCartLabel', { name: product.name }),
                                           requiresConfirmation: true,
                                         },
                                         {
@@ -386,7 +385,7 @@ export const ChatbotWidget = () => {
                                     }}
                                     disabled={Boolean(executingAction)}
                                   >
-                                    <i className="fas fa-cart-plus" /> Add
+                                    <i className="fas fa-cart-plus" /> {t('chatbot.addToCart')}
                                   </button>
                                 </div>
                               </div>
@@ -457,8 +456,8 @@ export const ChatbotWidget = () => {
                         <small className="chat-response-source">
                           <i className="fas fa-shield-alt" />
                           {message.response.provider !== 'local'
-                            ? 'AI answer grounded in live store data'
-                            : 'Smart answer grounded in live store data'}
+                            ? t('chatbot.aiAnswerSource')
+                            : t('chatbot.smartAnswerSource')}
                         </small>
                       )}
                     </div>
@@ -470,7 +469,7 @@ export const ChatbotWidget = () => {
                     <div className="chat-message-avatar">
                       <i className="fas fa-robot" />
                     </div>
-                    <div className="chat-typing" aria-label="Assistant is thinking">
+                    <div className="chat-typing" aria-label={t('chatbot.typingAria')}>
                       <span />
                       <span />
                       <span />
@@ -488,19 +487,19 @@ export const ChatbotWidget = () => {
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={handleInputKeyDown}
-                    placeholder="Ask for products, comparisons, orders..."
-                    aria-label="Message Markety AI"
+                    placeholder={t('chatbot.inputPlaceholder')}
+                    aria-label={t('chatbot.inputAria')}
                   />
                   <button
                     type="submit"
                     disabled={!input.trim() || sending}
-                    aria-label="Send message"
+                    aria-label={t('chatbot.sendAria')}
                   >
                     <i className="fas fa-paper-plane" />
                   </button>
                 </div>
                 <small>
-                  <i className="fas fa-lock" /> Never share passwords, OTPs, or card numbers in chat.
+                  <i className="fas fa-lock" /> {t('chatbot.securityWarning')}
                 </small>
               </form>
             </motion.aside>
@@ -511,48 +510,51 @@ export const ChatbotWidget = () => {
   );
 };
 
-const ComparisonTable = ({ products }: { products: AssistantProduct[] }) => (
-  <div className="chat-comparison">
-    <div className="chat-comparison-title">
-      <i className="fas fa-balance-scale" /> Product comparison
+const ComparisonTable = ({ products }: { products: AssistantProduct[] }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="chat-comparison">
+      <div className="chat-comparison-title">
+        <i className="fas fa-balance-scale" /> {t('chatbot.comparisonTitle')}
+      </div>
+      <div className="chat-comparison-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{t('chatbot.comparisonFeature')}</th>
+              {products.map((product) => (
+                <th key={product.id}>{product.name}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{t('chatbot.comparisonPrice')}</td>
+              {products.map((product) => (
+                <td key={product.id}>{formatPrice(product.price)}</td>
+              ))}
+            </tr>
+            <tr>
+              <td>{t('chatbot.comparisonCategory')}</td>
+              {products.map((product) => (
+                <td key={product.id}>{product.categoryName}</td>
+              ))}
+            </tr>
+            <tr>
+              <td>{t('chatbot.comparisonStock')}</td>
+              {products.map((product) => (
+                <td key={product.id}>{product.stock}</td>
+              ))}
+            </tr>
+            <tr>
+              <td>{t('chatbot.comparisonOptions')}</td>
+              {products.map((product) => (
+                <td key={product.id}>{product.sizes.length ? product.sizes.join(', ') : t('chatbot.comparisonStandard')}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-    <div className="chat-comparison-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Feature</th>
-            {products.map((product) => (
-              <th key={product.id}>{product.name}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Price</td>
-            {products.map((product) => (
-              <td key={product.id}>{formatPrice(product.price)}</td>
-            ))}
-          </tr>
-          <tr>
-            <td>Category</td>
-            {products.map((product) => (
-              <td key={product.id}>{product.categoryName}</td>
-            ))}
-          </tr>
-          <tr>
-            <td>Stock</td>
-            {products.map((product) => (
-              <td key={product.id}>{product.stock}</td>
-            ))}
-          </tr>
-          <tr>
-            <td>Options</td>
-            {products.map((product) => (
-              <td key={product.id}>{product.sizes.length ? product.sizes.join(', ') : 'Standard'}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-);
+  );
+};

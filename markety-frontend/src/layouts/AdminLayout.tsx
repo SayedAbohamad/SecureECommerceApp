@@ -30,8 +30,8 @@ export const AdminLayout = () => {
     { to: '/admin/users', icon: 'fas fa-users-cog', label: t('admin.users'), iconColor: '#A78BFA' },
     { to: '/admin/support', icon: 'fas fa-envelope-open-text', label: t('admin.supportInbox'), iconColor: '#3B82F6' },
     ...(isAdmin ? [
-      { to: '/admin/honeypot', icon: 'fas fa-shield-virus', label: 'Honeypot Analytics', iconColor: '#EF4444' },
-      { to: '/admin/security-health', icon: 'fas fa-heartbeat', label: 'Security Health', iconColor: '#0EA5E9' },
+      { to: '/admin/honeypot', icon: 'fas fa-shield-virus', label: t('admin.honeypotAnalytics'), iconColor: '#EF4444' },
+      { to: '/admin/security-health', icon: 'fas fa-heartbeat', label: t('admin.securityHealth'), iconColor: '#0EA5E9' },
     ] : []),
   ];
 

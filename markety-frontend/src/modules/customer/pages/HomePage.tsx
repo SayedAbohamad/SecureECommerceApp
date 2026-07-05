@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { categoryApi, productApi } from '../../../api';
 import { TemplateProductCard } from '../components/TemplateProductCard';
 import { BestsellerProductCard } from '../components/BestsellerProductCard';
@@ -21,6 +22,7 @@ declare global {
 }
 
 export const HomePage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -207,11 +209,11 @@ export const HomePage = () => {
       await cartApi.add({ productId: product.id, quantity: 1 });
       queryClient.invalidateQueries({ queryKey: ['cart'] });
       const { showToast } = await import('../../../utils/toast');
-      showToast.success('Item added to cart');
+      showToast.success(t('home.itemAddedToCart'));
     } catch (error) {
       console.error(error);
       const { showToast } = await import('../../../utils/toast');
-      showToast.error('Unable to add to cart. Please try again.');
+      showToast.error(t('home.unableToAddToCart'));
     }
   };
 
@@ -222,8 +224,8 @@ export const HomePage = () => {
   if (categoriesError || productsError) {
     return (
       <div className="container py-5 text-center">
-        <h2 className="text-danger">Unable to load our catalogue right now.</h2>
-        <p className="text-muted">Please refresh the page or come back later.</p>
+        <h2 className="text-danger">{t('home.unableToLoadCatalogue')}</h2>
+        <p className="text-muted">{t('home.refreshOrComeBack')}</p>
       </div>
     );
   }
@@ -241,21 +243,21 @@ export const HomePage = () => {
                   <img
                     src={`${process.env.PUBLIC_URL}/template/img/gaming-setup-real.jpg`}
                     className="w-100"
-                    alt="Real RGB gaming PC desk setup"
+                    alt={t('home.slide1ImageAlt')}
                   />
                 </div>
                 <div className="col-xl-6 carousel-content p-4">
                   <h4 className="text-uppercase fw-bold mb-4 wow fadeInRight" data-wow-delay="0.1s" style={{ letterSpacing: '3px' }}>
-                    Gaming & Productivity
+                    {t('home.slide1Eyebrow')}
                   </h4>
                   <h1 className="display-3 text-capitalize mb-4 wow fadeInRight" data-wow-delay="0.3s">
-                    Upgrade Your Tech Setup
+                    {t('home.slide1Heading')}
                   </h1>
                   <p className="text-dark wow fadeInRight" data-wow-delay="0.5s">
-                    Shop powerful laptops, gaming PCs, graphics cards, RAM, monitors, and accessories.
+                    {t('home.slide1Copy')}
                   </p>
                   <Link className="btn btn-primary rounded-pill py-3 px-5 wow fadeInRight" data-wow-delay="0.7s" to="/shop">
-                    Shop Now
+                    {t('home.shopNow')}
                   </Link>
                 </div>
               </div>
@@ -265,21 +267,21 @@ export const HomePage = () => {
                   <img
                     src={`${process.env.PUBLIC_URL}/template/img/pc-components-real.jpg`}
                     className="w-100"
-                    alt="Real PC motherboard and graphics card components"
+                    alt={t('home.slide2ImageAlt')}
                   />
                 </div>
                 <div className="col-xl-6 carousel-content p-4">
                   <h4 className="text-uppercase fw-bold mb-4 wow fadeInRight" data-wow-delay="0.1s" style={{ letterSpacing: '3px' }}>
-                    Components & Accessories
+                    {t('home.slide2Eyebrow')}
                   </h4>
                   <h1 className="display-3 text-capitalize mb-4 wow fadeInRight" data-wow-delay="0.3s">
-                    Build Your Dream PC
+                    {t('home.slide2Heading')}
                   </h1>
                   <p className="text-dark wow fadeInRight" data-wow-delay="0.5s">
-                    Find GPUs, processors, memory, storage, keyboards, mice, and everything your setup needs.
+                    {t('home.slide2Copy')}
                   </p>
                   <Link className="btn btn-primary rounded-pill py-3 px-5 wow fadeInRight" data-wow-delay="0.7s" to="/shop">
-                    Explore Products
+                    {t('home.exploreProducts')}
                   </Link>
                 </div>
               </div>
@@ -297,8 +299,8 @@ export const HomePage = () => {
               <div className="d-inline-flex align-items-center">
                 <i className="fa fa-sync-alt fa-2x text-primary"></i>
                 <div className="ms-4">
-                  <h6 className="text-uppercase mb-2">Free Return</h6>
-                  <p className="mb-0">30 days money back guarantee!</p>
+                  <h6 className="text-uppercase mb-2">{t('home.freeReturn')}</h6>
+                  <p className="mb-0">{t('home.freeReturnDesc')}</p>
                 </div>
               </div>
             </div>
@@ -308,8 +310,8 @@ export const HomePage = () => {
               <div className="d-flex align-items-center">
                 <i className="fab fa-telegram-plane fa-2x text-primary"></i>
                 <div className="ms-4">
-                  <h6 className="text-uppercase mb-2">Free Shipping</h6>
-                  <p className="mb-0">Free shipping on all order</p>
+                  <h6 className="text-uppercase mb-2">{t('home.freeShipping')}</h6>
+                  <p className="mb-0">{t('home.freeShippingDesc')}</p>
                 </div>
               </div>
             </div>
@@ -319,8 +321,8 @@ export const HomePage = () => {
               <div className="d-flex align-items-center">
                 <i className="fas fa-life-ring fa-2x text-primary"></i>
                 <div className="ms-4">
-                  <h6 className="text-uppercase mb-2">Support 24/7</h6>
-                  <p className="mb-0">We support online 24 hrs a day</p>
+                  <h6 className="text-uppercase mb-2">{t('home.support247')}</h6>
+                  <p className="mb-0">{t('home.support247Desc')}</p>
                 </div>
               </div>
             </div>
@@ -330,8 +332,8 @@ export const HomePage = () => {
               <div className="d-flex align-items-center">
                 <i className="fas fa-credit-card fa-2x text-primary"></i>
                 <div className="ms-4">
-                  <h6 className="text-uppercase mb-2">Receive Gift Card</h6>
-                  <p className="mb-0">Receive gift all over order 500 LE</p>
+                  <h6 className="text-uppercase mb-2">{t('home.giftCard')}</h6>
+                  <p className="mb-0">{t('home.giftCardDesc')}</p>
                 </div>
               </div>
             </div>
@@ -341,8 +343,8 @@ export const HomePage = () => {
               <div className="d-flex align-items-center">
                 <i className="fas fa-lock fa-2x text-primary"></i>
                 <div className="ms-4">
-                  <h6 className="text-uppercase mb-2">Secure Payment</h6>
-                  <p className="mb-0">We Value Your Security</p>
+                  <h6 className="text-uppercase mb-2">{t('home.securePayment')}</h6>
+                  <p className="mb-0">{t('home.securePaymentDesc')}</p>
                 </div>
               </div>
             </div>
@@ -352,8 +354,8 @@ export const HomePage = () => {
               <div className="d-flex align-items-center">
                 <i className="fas fa-blog fa-2x text-primary"></i>
                 <div className="ms-4">
-                  <h6 className="text-uppercase mb-2">Online Service</h6>
-                  <p className="mb-0">Free return products in 30 days</p>
+                  <h6 className="text-uppercase mb-2">{t('home.onlineService')}</h6>
+                  <p className="mb-0">{t('home.onlineServiceDesc')}</p>
                 </div>
               </div>
             </div>
@@ -385,7 +387,7 @@ export const HomePage = () => {
                         ? `${Math.max(1, Math.min(90, Math.round((1 - featuredProducts[0].price / featuredProducts[0].oldPrice) * 100)))}%`
                         : formatCurrencyEGP(featuredProducts[0].price)}{' '}
                       <span className="text-primary fw-normal">
-                        {featuredProducts[0].oldPrice ? 'Off' : ''}
+                        {featuredProducts[0].oldPrice ? t('home.off') : ''}
                       </span>
                     </h1>
                   </div>
@@ -401,17 +403,17 @@ export const HomePage = () => {
               ) : (
                 <Link to="/shop" className="d-flex align-items-center justify-content-between border bg-white rounded p-4">
                   <div>
-                    <p className="text-muted mb-3">Explore our latest products</p>
-                    <h3 className="text-primary">Discover More</h3>
+                    <p className="text-muted mb-3">{t('home.exploreLatestProducts')}</p>
+                    <h3 className="text-primary">{t('home.discoverMore')}</h3>
                     <h1 className="display-3 text-secondary mb-0">
-                      Shop <span className="text-primary fw-normal">Now</span>
+                      {t('home.shop')} <span className="text-primary fw-normal">{t('home.now')}</span>
                   </h1>
                 </div>
                 <div style={{ width: '200px', height: '200px', flexShrink: 0, overflow: 'hidden' }}>
                   <img
                     src={`${process.env.PUBLIC_URL}/template/img/tech-components.svg`}
                     className="img-fluid"
-                      alt="Featured tech products"
+                      alt={t('home.featuredTechProductsAlt')}
                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                   />
                 </div>
@@ -444,7 +446,7 @@ export const HomePage = () => {
                           ? `${Math.max(1, Math.min(90, Math.round((1 - product.price / product.oldPrice) * 100)))}%`
                           : formatCurrencyEGP(product.price)}{' '}
                         <span className="text-primary fw-normal">
-                          {product.oldPrice ? 'Off' : ''}
+                          {product.oldPrice ? t('home.off') : ''}
                         </span>
                       </h1>
                     </div>
@@ -473,7 +475,7 @@ export const HomePage = () => {
           <div className="tab-class">
             <div className="row g-4">
               <div className="col-lg-4 text-start wow fadeInLeft" data-wow-delay="0.1s">
-                <h1>Explore Tech</h1>
+                <h1>{t('home.exploreTech')}</h1>
               </div>
               <div className="col-lg-8 text-end wow fadeInRight" data-wow-delay="0.1s">
                 <ul className="nav nav-pills d-inline-flex text-center mb-5">
@@ -488,7 +490,7 @@ export const HomePage = () => {
                       style={{ cursor: 'pointer', textDecoration: 'none' }}
                     >
                       <span className="text-dark" style={{ width: '130px' }}>
-                        All Products
+                        {t('home.tabAllProducts')}
                       </span>
                     </a>
                   </li>
@@ -503,7 +505,7 @@ export const HomePage = () => {
                       style={{ cursor: 'pointer', textDecoration: 'none' }}
                     >
                       <span className="text-dark" style={{ width: '130px' }}>
-                        New Arrivals
+                        {t('home.tabNewArrivals')}
                       </span>
                     </a>
                   </li>
@@ -518,7 +520,7 @@ export const HomePage = () => {
                       style={{ cursor: 'pointer', textDecoration: 'none' }}
                     >
                       <span className="text-dark" style={{ width: '130px' }}>
-                        Featured
+                        {t('home.tabFeatured')}
                       </span>
                     </a>
                   </li>
@@ -533,7 +535,7 @@ export const HomePage = () => {
                       style={{ cursor: 'pointer', textDecoration: 'none' }}
                     >
                       <span className="text-dark" style={{ width: '130px' }}>
-                        Top Selling
+                        {t('home.tabTopSelling')}
                       </span>
                     </a>
                   </li>
@@ -654,7 +656,7 @@ export const HomePage = () => {
                           navigate(`/product/${product.id}`);
                         }}
                       >
-                        Shop Now
+                        {t('home.shopNow')}
                       </button>
                     </div>
                   </div>
@@ -685,17 +687,17 @@ export const HomePage = () => {
                       className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center rounded p-4"
                       style={{ background: 'linear-gradient(90deg, rgba(91,33,182,0.88), rgba(37,99,235,0.35))', zIndex: 1 }}
                     >
-                      <h2 className="display-2 text-primary">SALE</h2>
-                      <h4 className="display-5 text-white mb-4">Get UP To {discountPercent}% Off</h4>
-                      <button 
-                        type="button" 
-                        className="btn btn-primary rounded-pill align-self-center py-2 px-4" 
+                      <h2 className="display-2 text-primary">{t('home.sale')}</h2>
+                      <h4 className="display-5 text-white mb-4">{t('home.getUpToOff', { percent: discountPercent })}</h4>
+                      <button
+                        type="button"
+                        className="btn btn-primary rounded-pill align-self-center py-2 px-4"
                         onClick={(e) => {
                           e.stopPropagation();
                           navigate(`/product/${saleProduct.id}`);
                         }}
                       >
-                        Shop Now
+                        {t('home.shopNow')}
                       </button>
                     </div>
                   </div>
@@ -715,10 +717,10 @@ export const HomePage = () => {
               className="text-primary border-bottom border-primary border-2 d-inline-block p-2 title-border-radius wow fadeInUp"
               data-wow-delay="0.1s"
             >
-              Tech Catalog
+              {t('home.techCatalog')}
             </h4>
             <h1 className="mb-0 display-3 wow fadeInUp" data-wow-delay="0.3s">
-              Upgrade Every Part of Your Setup
+              {t('home.upgradeEveryPart')}
             </h1>
           </div>
           <div className="productList-carousel owl-carousel pt-4 wow fadeInUp" data-wow-delay="0.3s">
@@ -769,7 +771,7 @@ export const HomePage = () => {
                             className="btn btn-primary border-secondary rounded-pill py-2 px-4"
                             onClick={() => handleAddToCart(product)}
                           >
-                            <i className="fas fa-shopping-cart me-2"></i> Add To Cart
+                            <i className="fas fa-shopping-cart me-2"></i> {t('home.addToCart')}
                           </button>
                           <div className="d-flex">
                             <Link
@@ -805,10 +807,10 @@ export const HomePage = () => {
               className="text-primary mb-4 border-bottom border-primary border-2 d-inline-block p-2 title-border-radius wow fadeInUp"
               data-wow-delay="0.1s"
             >
-              Bestselling Tech
+              {t('home.bestsellingTech')}
             </h4>
             <p className="mb-0 wow fadeInUp" data-wow-delay="0.2s">
-              Discover the laptops, PC components, displays, and accessories customers choose most.
+              {t('home.bestsellingTechDesc')}
             </p>
           </div>
           <div className="row g-4">

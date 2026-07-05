@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { categoryApi } from '../../../api';
 import { Category } from '../../../types';
 import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
@@ -28,19 +29,19 @@ const CARD_ICONS = [
 
 const STAT_THEMES = [
   {
-    label: 'Categories',
+    labelKey: 'admin.categoriesPage.statCategories',
     icon: 'fas fa-layer-group',
     gradient: 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(168,85,247,0.30) 100%)',
     ring: 'rgba(255,255,255,0.28)',
   },
   {
-    label: 'Assigned Products',
+    labelKey: 'admin.categoriesPage.statAssignedProducts',
     icon: 'fas fa-box-open',
     gradient: 'linear-gradient(135deg, rgba(255,255,255,0.20) 0%, rgba(34,211,238,0.30) 100%)',
     ring: 'rgba(255,255,255,0.24)',
   },
   {
-    label: 'Avg Products / Category',
+    labelKey: 'admin.categoriesPage.statAvgProducts',
     icon: 'fas fa-chart-line',
     gradient: 'linear-gradient(135deg, rgba(255,255,255,0.20) 0%, rgba(251,146,60,0.30) 100%)',
     ring: 'rgba(255,255,255,0.24)',
@@ -48,6 +49,7 @@ const STAT_THEMES = [
 ];
 
 export const CategoriesPage = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [formState, setFormState] = useState<{ id?: string; name: string }>({ name: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -84,7 +86,7 @@ export const CategoriesPage = () => {
       setIsFormExpanded(false);
     } catch (error) {
       console.error(error);
-      alert('Unable to save category');
+      alert(t('admin.categoriesPage.unableToSave'));
     } finally {
       setIsSubmitting(false);
     }
@@ -96,13 +98,13 @@ export const CategoriesPage = () => {
   };
 
   const handleDelete = async (categoryId: string) => {
-    if (!window.confirm('Delete this category?')) return;
+    if (!window.confirm(t('admin.categoriesPage.confirmDelete'))) return;
     try {
       await categoryApi.remove(categoryId);
       await queryClient.invalidateQueries({ queryKey: ['categories'] });
     } catch (error) {
       console.error(error);
-      alert('Unable to delete category');
+      alert(t('admin.categoriesPage.unableToDelete'));
     }
   };
 
@@ -165,7 +167,7 @@ export const CategoriesPage = () => {
   if (isError) {
     return (
       <div className="alert alert-danger">
-        Unable to load categories. Please refresh or check your API configuration.
+        {t('admin.categoriesPage.loadError')}
       </div>
     );
   }
@@ -181,13 +183,13 @@ export const CategoriesPage = () => {
         </div>
         <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 position-relative">
           <div>
-            <h3 className="fw-bold mb-1" style={{ color: '#FFFFFF' }}>Category Studio</h3>
-            <p className="mb-0 text-white-50">Curate a premium product taxonomy with fast filtering and dual views.</p>
+            <h3 className="fw-bold mb-1" style={{ color: '#FFFFFF' }}>{t('admin.categoriesPage.studioTitle')}</h3>
+            <p className="mb-0 text-white-50">{t('admin.categoriesPage.studioSubtitle')}</p>
           </div>
         </div>
         <div className="row g-3 mt-2 position-relative">
           {STAT_THEMES.map((stat, index) => (
-            <div key={stat.label} className="col-md-4">
+            <div key={stat.labelKey} className="col-md-4">
               <div
                 className="rounded-4 p-3 h-100 position-relative overflow-hidden border"
                 style={{
@@ -198,7 +200,7 @@ export const CategoriesPage = () => {
               >
                 <div className="d-flex align-items-center justify-content-between">
                   <div>
-                    <p className="small text-white-50 mb-1">{stat.label}</p>
+                    <p className="small text-white-50 mb-1">{t(stat.labelKey)}</p>
                     <h4 className="mb-0 fw-bold text-white">{statValues[index]}</h4>
                   </div>
                   <span
@@ -223,19 +225,19 @@ export const CategoriesPage = () => {
         <div className="card-body">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-              <h5 className="fw-semibold mb-1">Category Form</h5>
-              <p className="text-muted mb-0 small">Create or edit categories from one premium workspace.</p>
+              <h5 className="fw-semibold mb-1">{t('admin.categoriesPage.formTitle')}</h5>
+              <p className="text-muted mb-0 small">{t('admin.categoriesPage.formSubtitle')}</p>
             </div>
             <div className="d-flex gap-2">
               {!isFormExpanded ? (
                 <button type="button" className="btn btn-primary" onClick={openCreateForm}>
                   <i className="fas fa-plus me-2" />
-                  Add Category
+                  {t('admin.categoriesPage.addCategory')}
                 </button>
               ) : (
                 <button type="button" className="btn btn-outline-secondary" onClick={closeForm}>
                   <i className="fas fa-chevron-up me-2" />
-                  Collapse
+                  {t('admin.categoriesPage.collapse')}
                 </button>
               )}
             </div>
@@ -250,14 +252,14 @@ export const CategoriesPage = () => {
                 className="mt-4 border rounded-4 p-4 bg-light-subtle overflow-hidden"
               >
               <div className="d-flex align-items-center justify-content-between mb-3">
-                <h6 className="fw-semibold mb-0">{formState.id ? 'Edit Category' : 'Add Category'}</h6>
+                <h6 className="fw-semibold mb-0">{formState.id ? t('admin.categoriesPage.editCategory') : t('admin.categoriesPage.addCategory')}</h6>
                 <span className={`badge ${formState.id ? 'bg-warning-subtle text-warning' : 'bg-success-subtle text-success'}`}>
-                  {formState.id ? 'Edit Mode' : 'Create Mode'}
+                  {formState.id ? t('admin.categoriesPage.editMode') : t('admin.categoriesPage.createMode')}
                 </span>
               </div>
               <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
                 <div>
-                  <label className="form-label">Category Name</label>
+                  <label className="form-label">{t('admin.categoriesPage.categoryName')}</label>
                   <input
                     type="text"
                     className="form-control"
@@ -268,10 +270,10 @@ export const CategoriesPage = () => {
                 </div>
                 <div className="d-flex gap-2">
                   <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? 'Saving...' : formState.id ? 'Update Category' : 'Create Category'}
+                    {isSubmitting ? t('admin.categoriesPage.saving') : formState.id ? t('admin.categoriesPage.updateCategory') : t('admin.categoriesPage.createCategory')}
                   </button>
                   <button className="btn btn-outline-secondary" type="button" onClick={closeForm}>
-                    Cancel
+                    {t('admin.categoriesPage.cancel')}
                   </button>
                 </div>
               </form>
@@ -284,7 +286,7 @@ export const CategoriesPage = () => {
       <div className="card border-0 shadow-sm">
         <div className="card-body">
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h5 className="fw-semibold mb-0">Categories</h5>
+            <h5 className="fw-semibold mb-0">{t('admin.categoriesPage.categories')}</h5>
             <div className="d-flex align-items-center gap-2">
               <button
                 type="button"
@@ -292,7 +294,7 @@ export const CategoriesPage = () => {
                 onClick={() => setViewMode('table')}
               >
                 <i className="fas fa-table me-2" />
-                Table
+                {t('admin.categoriesPage.table')}
               </button>
               <button
                 type="button"
@@ -300,26 +302,26 @@ export const CategoriesPage = () => {
                 onClick={() => setViewMode('cards')}
               >
                 <i className="fas fa-grip me-2" />
-                Cards
+                {t('admin.categoriesPage.cards')}
               </button>
-              <span className="badge bg-primary-subtle text-primary">{filteredCategories.length} visible</span>
+              <span className="badge bg-primary-subtle text-primary">{filteredCategories.length} {t('admin.categoriesPage.visible')}</span>
             </div>
           </div>
 
           <div className="border rounded-4 p-3 mb-3 bg-light-subtle">
             <div className="row g-3 align-items-end">
               <div className="col-md-5">
-                <label className="form-label">Search Name</label>
+                <label className="form-label">{t('admin.categoriesPage.searchName')}</label>
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Search categories..."
+                  placeholder={t('admin.categoriesPage.searchPlaceholder')}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
               <div className="col-md-2">
-                <label className="form-label">Min Products</label>
+                <label className="form-label">{t('admin.categoriesPage.minProducts')}</label>
                 <input
                   type="number"
                   min="0"
@@ -329,7 +331,7 @@ export const CategoriesPage = () => {
                 />
               </div>
               <div className="col-md-2">
-                <label className="form-label">Max Products</label>
+                <label className="form-label">{t('admin.categoriesPage.maxProducts')}</label>
                 <input
                   type="number"
                   min="0"
@@ -339,39 +341,39 @@ export const CategoriesPage = () => {
                 />
               </div>
               <div className="col-md-3">
-                <label className="form-label">Sort By</label>
+                <label className="form-label">{t('admin.categoriesPage.sortBy')}</label>
                 <select
                   className="form-select"
                   value={sortMode}
                   onChange={(event) => setSortMode(event.target.value as SortMode)}
                 >
-                  <option value="name-asc">Name A-Z</option>
-                  <option value="name-desc">Name Z-A</option>
-                  <option value="products-desc">Products High-Low</option>
-                  <option value="products-asc">Products Low-High</option>
-                  <option value="newest">Newest</option>
+                  <option value="name-asc">{t('admin.categoriesPage.sortNameAsc')}</option>
+                  <option value="name-desc">{t('admin.categoriesPage.sortNameDesc')}</option>
+                  <option value="products-desc">{t('admin.categoriesPage.sortProductsDesc')}</option>
+                  <option value="products-asc">{t('admin.categoriesPage.sortProductsAsc')}</option>
+                  <option value="newest">{t('admin.categoriesPage.sortNewest')}</option>
                 </select>
               </div>
             </div>
             <div className="d-flex justify-content-end mt-3">
               <button type="button" className="btn btn-outline-secondary btn-sm" onClick={clearFilters}>
                 <i className="fas fa-rotate-left me-2" />
-                Clear Filters
+                {t('admin.categoriesPage.clearFilters')}
               </button>
             </div>
           </div>
 
           {filteredCategories.length === 0 ? (
-            <div className="alert alert-warning mb-0">No categories match your current filters.</div>
+            <div className="alert alert-warning mb-0">{t('admin.categoriesPage.noMatches')}</div>
           ) : viewMode === 'table' ? (
             <div className="table-responsive">
               <table className="table align-middle">
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Products</th>
-                    <th>Created</th>
-                    <th className="text-end">Actions</th>
+                    <th>{t('admin.categoriesPage.name')}</th>
+                    <th>{t('admin.categoriesPage.products')}</th>
+                    <th>{t('admin.categoriesPage.created')}</th>
+                    <th className="text-end">{t('admin.categoriesPage.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -383,10 +385,10 @@ export const CategoriesPage = () => {
                       <td className="text-end">
                         <div className="btn-group flex-wrap gap-1 justify-content-end">
                           <button className="btn btn-sm btn-outline-primary" onClick={() => handleEdit(category)}>
-                            Edit
+                            {t('admin.categoriesPage.edit')}
                           </button>
                           <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(category.id)}>
-                            Delete
+                            {t('admin.categoriesPage.delete')}
                           </button>
                         </div>
                       </td>
@@ -422,21 +424,21 @@ export const CategoriesPage = () => {
                         >
                           <i className={CARD_ICONS[index % CARD_ICONS.length]} />
                         </span>
-                        <small className="text-white-50">Premium Category</small>
+                        <small className="text-white-50">{t('admin.categoriesPage.premiumCategory')}</small>
                       </div>
                       <div className="d-flex justify-content-between align-items-start mb-3 position-relative">
                         <h6 className="mb-0 fw-bold">{category.name}</h6>
-                        <span className="badge bg-white text-dark">{category.products?.length ?? 0} products</span>
+                        <span className="badge bg-white text-dark">{category.products?.length ?? 0} {t('admin.categoriesPage.productsCount')}</span>
                       </div>
                       <p className="small mb-4 text-white-50">
-                        Created: {category.createdAt ? new Date(category.createdAt).toLocaleDateString() : 'Not available'}
+                        {t('admin.categoriesPage.createdLabel', { date: category.createdAt ? new Date(category.createdAt).toLocaleDateString() : t('admin.categoriesPage.notAvailable') })}
                       </p>
                       <div className="mt-auto d-flex gap-2">
                         <button className="btn btn-sm btn-light w-100 text-primary" onClick={() => handleEdit(category)}>
-                          Edit
+                          {t('admin.categoriesPage.edit')}
                         </button>
                         <button className="btn btn-sm btn-outline-light w-100" onClick={() => handleDelete(category.id)}>
-                          Delete
+                          {t('admin.categoriesPage.delete')}
                         </button>
                       </div>
                     </div>

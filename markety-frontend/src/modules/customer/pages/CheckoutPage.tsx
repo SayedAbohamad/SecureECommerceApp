@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { orderApi, cartApi, addressApi, promoCodeApi, UserAddress } from '../../../api';
 import { useAuth } from '../../../hooks/useAuth';
 import { executeRecaptcha } from '../../../utils/recaptcha';
@@ -11,13 +12,14 @@ import { formatCurrencyEGP } from '../../../utils/currency';
 import { CartItem } from '../../../types';
 
 const paymentOptions = [
-  { value: 'CashOnDelivery', label: 'Cash on Delivery' },
-  { value: 'CreditCard', label: 'Credit Card' },
+  { value: 'CashOnDelivery', labelKey: 'checkout.paymentCashOnDelivery' },
+  { value: 'CreditCard', labelKey: 'checkout.paymentCreditCard' },
 ];
 
 const checkoutHeroImage = `${process.env.PUBLIC_URL}/template/img/tech-page-header.svg`;
 
 export const CheckoutPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -47,12 +49,12 @@ export const CheckoutPage = () => {
       const result = await promoCodeApi.validate(promoCodeInput.trim().toUpperCase(), total);
       if (result.valid) {
         setAppliedPromo(result);
-        showToast.success(`Promo code "${result.code}" applied!`);
+        showToast.success(t('checkout.promoCodeApplied', { code: result.code }));
       } else {
-        setPromoError('Invalid promo code.');
+        setPromoError(t('checkout.invalidPromoCode'));
       }
     } catch (err: any) {
-      const errMsg = err?.response?.data?.message || err?.response?.data?.title || 'Invalid or expired promo code.';
+      const errMsg = err?.response?.data?.message || err?.response?.data?.title || t('checkout.invalidOrExpiredPromoCode');
       setPromoError(errMsg);
       showToast.error(errMsg);
     } finally {
@@ -64,7 +66,7 @@ export const CheckoutPage = () => {
     setAppliedPromo(null);
     setPromoCodeInput('');
     setPromoError('');
-    showToast.success('Promo code removed.');
+    showToast.success(t('checkout.promoCodeRemoved'));
   };
 
   // Form State
@@ -81,7 +83,7 @@ export const CheckoutPage = () => {
     const sessionId = searchParams.get('session_id');
 
     if (stripeCanceled) {
-      showToast.error('Stripe payment was canceled.');
+      showToast.error(t('checkout.stripePaymentCanceled'));
       setSearchParams({}, { replace: true });
       return;
     }
@@ -102,7 +104,7 @@ export const CheckoutPage = () => {
         try {
           const verify = await orderApi.verifyStripeSession(sessionId);
           if (!verify.isPaid) {
-            showToast.error('Payment was not completed. Please try again.');
+            showToast.error(t('checkout.paymentNotCompleted'));
             return;
           }
 
@@ -115,16 +117,16 @@ export const CheckoutPage = () => {
           sessionStorage.setItem(handledKey, 'true');
 
           await Swal.fire({
-            title: 'Payment Successful!',
-            text: 'Your Stripe payment is complete and your order has been placed.',
+            title: t('checkout.paymentSuccessfulTitle'),
+            text: t('checkout.stripePaymentCompleteText'),
             icon: 'success',
-            confirmButtonText: 'View My Orders',
+            confirmButtonText: t('checkout.viewMyOrders'),
             confirmButtonColor: '#5B3DC8',
           });
           navigate('/orders', { replace: true });
         } catch (error) {
           console.error(error);
-          showToast.error('Unable to finalize your Stripe order. Please contact support.');
+          showToast.error(t('checkout.unableToFinalizeStripeOrder'));
         } finally {
           sessionStorage.removeItem(processingKey);
           setSearchParams({}, { replace: true });
@@ -133,7 +135,7 @@ export const CheckoutPage = () => {
 
       finalizeStripeOrder();
     }
-  }, [navigate, queryClient, searchParams, setSearchParams]);
+  }, [navigate, queryClient, searchParams, setSearchParams, t]);
 
   useEffect(() => {
     const fetchAddresses = async () => {
@@ -187,7 +189,7 @@ export const CheckoutPage = () => {
         const recaptchaToken = await executeRecaptcha('stripe_checkout');
         const session = await orderApi.createStripeCheckoutSession(appliedPromo?.code, recaptchaToken);
         if (!session.url) {
-          throw new Error('Unable to start Stripe checkout.');
+          throw new Error(t('checkout.unableToStartStripeCheckout'));
         }
         window.location.href = session.url;
         return;
@@ -199,10 +201,10 @@ export const CheckoutPage = () => {
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
 
       await Swal.fire({
-        title: 'Thank you for your order!',
-        text: 'Your order has been placed successfully.',
+        title: t('checkout.thankYouForOrder'),
+        text: t('checkout.orderPlacedSuccessfully'),
         icon: 'success',
-        confirmButtonText: 'View My Orders',
+        confirmButtonText: t('checkout.viewMyOrders'),
         confirmButtonColor: '#5B3DC8',
         showCloseButton: true,
         backdrop: true,
@@ -210,7 +212,7 @@ export const CheckoutPage = () => {
       navigate('/orders');
     } catch (error) {
       console.error(error);
-      showToast.error('Unable to place the order. Please try again.');
+      showToast.error(t('checkout.unableToPlaceOrder'));
     } finally {
       setIsSubmitting(false);
     }
@@ -219,11 +221,11 @@ export const CheckoutPage = () => {
   if (!user) {
     return (
       <>
-        <PageHeader title="Checkout" subtitle="Sign in to complete your Markety order securely." image={checkoutHeroImage} eyebrow="Secure" />
+        <PageHeader title={t('checkout.pageTitle')} subtitle={t('checkout.signInSubtitle')} image={checkoutHeroImage} eyebrow={t('checkout.eyebrow')} />
         <div className="container py-5 text-center">
-        <h2 className="text-primary mb-3">Sign in to complete your order</h2>
+        <h2 className="text-primary mb-3">{t('checkout.signInToCompleteOrder')}</h2>
         <button className="btn btn-primary" onClick={() => navigate('/login', { state: { from: '/checkout' } })}>
-          Login to Continue
+          {t('checkout.loginToContinue')}
         </button>
         </div>
       </>
@@ -233,79 +235,79 @@ export const CheckoutPage = () => {
   return (
     <>
       <PageHeader
-        title="Checkout"
-        subtitle="Provide billing details and choose your preferred payment method."
+        title={t('checkout.pageTitle')}
+        subtitle={t('checkout.pageSubtitle')}
         image={checkoutHeroImage}
-        eyebrow="Secure"
+        eyebrow={t('checkout.eyebrow')}
       />
       <div className="container py-5">
-      <h1 className="fw-bold mb-4">Secure Checkout</h1>
+      <h1 className="fw-bold mb-4">{t('checkout.secureCheckoutHeading')}</h1>
       <form className="row g-4" onSubmit={handleSubmit}>
         <div className="col-lg-8">
           <div className="card border-0 shadow-sm">
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center mb-4">
-                <h5 className="fw-semibold mb-0">Billing Information</h5>
+                <h5 className="fw-semibold mb-0">{t('checkout.billingInformation')}</h5>
                 {addresses.length > 0 && (
                   <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => navigate('/settings')}>
-                    Manage Saved Addresses
+                    {t('checkout.manageSavedAddresses')}
                   </button>
                 )}
               </div>
               <div className="row g-3">
                 <div className="col-md-6">
-                  <label className="form-label">Full Name</label>
+                  <label className="form-label">{t('checkout.fullName')}</label>
                   <input type="text" className="form-control" value={user.fullName} disabled />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Email</label>
+                  <label className="form-label">{t('checkout.email')}</label>
                   <input type="email" className="form-control" value={user.email} disabled />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Phone</label>
-                  <input 
-                    type="tel" 
-                    className="form-control" 
-                    value={formData.phoneNumber} 
+                  <label className="form-label">{t('checkout.phone')}</label>
+                  <input
+                    type="tel"
+                    className="form-control"
+                    value={formData.phoneNumber}
                     onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})}
-                    required 
+                    required
                   />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">City</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    value={formData.city} 
+                  <label className="form-label">{t('checkout.city')}</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={formData.city}
                     onChange={(e) => setFormData({...formData, city: e.target.value})}
-                    required 
+                    required
                   />
                 </div>
                 <div className="col-12">
-                  <label className="form-label">Address</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    value={formData.street} 
+                  <label className="form-label">{t('checkout.address')}</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={formData.street}
                     onChange={(e) => setFormData({...formData, street: e.target.value})}
-                    required 
+                    required
                   />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label">Postal Code</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    value={formData.zipCode} 
+                  <label className="form-label">{t('checkout.postalCode')}</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={formData.zipCode}
                     onChange={(e) => setFormData({...formData, zipCode: e.target.value})}
-                    required 
+                    required
                   />
                 </div>
               </div>
-              
+
               {addresses.length > 0 && (
                 <div className="mt-4 p-3 bg-light rounded-3">
-                  <p className="small text-muted mb-2"><i className="fas fa-info-circle me-1" /> Use a saved address:</p>
+                  <p className="small text-muted mb-2"><i className="fas fa-info-circle me-1" /> {t('checkout.useSavedAddress')}</p>
                   <div className="d-flex flex-wrap gap-2">
                     {addresses.map(addr => (
                       <button
@@ -331,32 +333,32 @@ export const CheckoutPage = () => {
         <div className="col-lg-4">
           <div className="card border-0 shadow-sm mb-4">
             <div className="card-body">
-              <h5 className="fw-semibold mb-3">Order Summary</h5>
+              <h5 className="fw-semibold mb-3">{t('checkout.orderSummary')}</h5>
               <div className="cart-items-mini mb-3">
                 {cartItems?.map((item: CartItem) => (
                   <div key={`${item.productId}-${item.size}`} className="d-flex justify-content-between align-items-center mb-2 small">
-                    <span className="text-muted">{item.quantity}x {item.productName}</span>
+                    <span className="text-muted">{t('checkout.quantityTimesName', { quantity: item.quantity, name: item.productName })}</span>
                     <span className="fw-semibold">{formatCurrencyEGP(item.myTotal)}</span>
                   </div>
                 ))}
               </div>
               <div className="d-flex justify-content-between mb-2">
-                <span>Subtotal</span>
+                <span>{t('checkout.subtotal')}</span>
                 <span className="fw-semibold">{formatCurrencyEGP(total)}</span>
               </div>
               <div className="d-flex justify-content-between mb-2">
-                <span>Shipping</span>
-                <span className="fw-semibold text-success">Free</span>
+                <span>{t('checkout.shipping')}</span>
+                <span className="fw-semibold text-success">{t('checkout.free')}</span>
               </div>
 
               {/* Promo Code Application Widget */}
               <div className="border-top pt-3 mt-3 mb-3">
-                <label className="form-label small fw-semibold text-muted">Have a Promo Code?</label>
+                <label className="form-label small fw-semibold text-muted">{t('checkout.havePromoCode')}</label>
                 <div className="input-group">
                   <input
                     type="text"
                     className="form-control form-control-sm"
-                    placeholder="Enter code"
+                    placeholder={t('checkout.enterCode')}
                     value={promoCodeInput}
                     onChange={(e) => setPromoCodeInput(e.target.value)}
                     disabled={!!appliedPromo || validatingPromo}
@@ -364,7 +366,7 @@ export const CheckoutPage = () => {
                   />
                   {appliedPromo ? (
                     <button className="btn btn-outline-danger btn-sm" type="button" onClick={handleRemovePromo}>
-                      Remove
+                      {t('checkout.removePromo')}
                     </button>
                   ) : (
                     <button
@@ -373,7 +375,7 @@ export const CheckoutPage = () => {
                       onClick={handleApplyPromo}
                       disabled={validatingPromo || !promoCodeInput.trim()}
                     >
-                      {validatingPromo ? 'Applying...' : 'Apply'}
+                      {validatingPromo ? t('checkout.applying') : t('checkout.apply')}
                     </button>
                   )}
                 </div>
@@ -381,20 +383,20 @@ export const CheckoutPage = () => {
                 {appliedPromo && (
                   <div className="text-success small mt-1">
                     <i className="fas fa-check-circle me-1" />
-                    <strong>{appliedPromo.code}</strong> applied! ({appliedPromo.description})
+                    {t('checkout.promoAppliedWithDescription', { code: appliedPromo.code, description: appliedPromo.description })}
                   </div>
                 )}
               </div>
 
               {appliedPromo && (
                 <div className="d-flex justify-content-between mb-2 text-success fw-semibold">
-                  <span>Discount</span>
+                  <span>{t('checkout.discount')}</span>
                   <span>-{formatCurrencyEGP(appliedPromo.calculatedDiscount)}</span>
                 </div>
               )}
 
               <div className="d-flex justify-content-between border-top pt-3 mt-3">
-                <span className="fw-bold">Total</span>
+                <span className="fw-bold">{t('checkout.total')}</span>
                 <span className="fw-bold text-primary fs-5">
                   {formatCurrencyEGP(appliedPromo ? Math.max(0, total - appliedPromo.calculatedDiscount) : total)}
                 </span>
@@ -404,7 +406,7 @@ export const CheckoutPage = () => {
 
           <div className="card border-0 shadow-sm mb-4">
             <div className="card-body">
-              <h5 className="fw-semibold mb-3">Payment Method</h5>
+              <h5 className="fw-semibold mb-3">{t('checkout.paymentMethod')}</h5>
               {paymentOptions.map((option) => (
                 <div className="form-check mb-2" key={option.value}>
                   <input
@@ -417,7 +419,7 @@ export const CheckoutPage = () => {
                     onChange={(event) => setPaymentMethod(event.target.value)}
                   />
                   <label className="form-check-label" htmlFor={option.value}>
-                    {option.label}
+                    {t(option.labelKey)}
                   </label>
                 </div>
               ))}
@@ -426,11 +428,11 @@ export const CheckoutPage = () => {
           {paymentMethod === 'CreditCard' && (
             <div className="alert alert-info small">
               <i className="fas fa-lock me-2" />
-              Redirecting to secure Stripe checkout.
+              {t('checkout.redirectingToStripe')}
             </div>
           )}
           <button className="btn btn-primary btn-lg w-100 shadow-sm" type="submit" disabled={isSubmitting || total === 0}>
-            {isSubmitting ? 'Processing...' : paymentMethod === 'CreditCard' ? 'Pay with Stripe' : 'Place Order'}
+            {isSubmitting ? t('checkout.processing') : paymentMethod === 'CreditCard' ? t('checkout.payWithStripe') : t('checkout.placeOrder')}
           </button>
         </div>
       </form>

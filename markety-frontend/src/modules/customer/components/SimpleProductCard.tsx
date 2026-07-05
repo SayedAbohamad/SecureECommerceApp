@@ -4,6 +4,7 @@ import { formatCurrencyEGP } from '../../../utils/currency';
 import { useWishlist } from '../../../hooks/useWishlist';
 import { useAuth } from '../../../hooks/useAuth';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 interface SimpleProductCardProps {
   product: Product;
@@ -11,17 +12,18 @@ interface SimpleProductCardProps {
   badge?: string | false;
 }
 
-const truncate = (value?: string, limit = 90) => {
-  if (!value) return 'Reliable tech selected to upgrade your setup.';
-  if (value.length <= limit) return value;
-  return `${value.slice(0, limit)}…`;
-};
-
 export const SimpleProductCard = ({ product, onAddToCart, badge }: SimpleProductCardProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const navigate = useNavigate();
   const inWishlist = isInWishlist(product.id);
+
+  const truncate = (value?: string, limit = 90) => {
+    if (!value) return t('productCard.defaultDescription');
+    if (value.length <= limit) return value;
+    return `${value.slice(0, limit)}…`;
+  };
 
   const handleWishlistClick = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -32,13 +34,13 @@ export const SimpleProductCard = ({ product, onAddToCart, badge }: SimpleProduct
     }
     const wasInWishlist = inWishlist;
     toggleWishlist(product);
-    
+
     // Show toast notification
     const { showToast } = await import('../../../utils/toast');
     if (wasInWishlist) {
-      showToast.success('Item removed from wishlist');
+      showToast.success(t('productCard.itemRemovedFromWishlist'));
     } else {
-      showToast.success('Item added to wishlist');
+      showToast.success(t('productCard.itemAddedToWishlist'));
     }
   };
 
@@ -53,7 +55,7 @@ export const SimpleProductCard = ({ product, onAddToCart, badge }: SimpleProduct
           <Link
             to={`/product/${product.id}`}
             className="collection-card__action-btn"
-            title="View product details"
+            title={t('productCard.viewProductDetails')}
             onClick={(e) => e.stopPropagation()}
           >
             <i className="fas fa-eye" />
@@ -61,7 +63,7 @@ export const SimpleProductCard = ({ product, onAddToCart, badge }: SimpleProduct
           <button
             className="collection-card__wishlist"
             onClick={handleWishlistClick}
-            title={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+            title={inWishlist ? t('productCard.removeFromWishlist') : t('productCard.addToWishlist')}
             type="button"
           >
             <i className={`fas fa-heart ${inWishlist ? 'text-danger' : ''}`} />
@@ -74,7 +76,7 @@ export const SimpleProductCard = ({ product, onAddToCart, badge }: SimpleProduct
         <p className="collection-card__excerpt">{truncate(product.description)}</p>
         <div className="collection-card__cta">
           <button className="btn btn-primary w-100" onClick={() => onAddToCart?.(product)}>
-            Add to Cart
+            {t('productCard.addToCartButton')}
           </button>
         </div>
       </div>

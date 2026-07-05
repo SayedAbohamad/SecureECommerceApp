@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { cartApi, recommendationApi } from '../../api';
 import { RECOMMENDATIONS_UPDATED_EVENT } from '../../api/recommendations';
 import { RecommendationProduct } from '../../types/recommendation';
@@ -22,6 +23,7 @@ export const RecommendationSection = ({
   limit = 8,
   className = '',
 }: RecommendationSectionProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -61,10 +63,10 @@ export const RecommendationSection = ({
     try {
       await cartApi.add({ productId: product.id, quantity: 1 });
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
-      showToast.success('Item added to cart');
+      showToast.success(t('recommendations.addToCartSuccess'));
     } catch (error) {
       console.error(error);
-      showToast.error('Unable to add to cart');
+      showToast.error(t('recommendations.addToCartError'));
     }
   };
 
@@ -112,9 +114,9 @@ export const RecommendationSection = ({
           <div className="recommendation-empty">
             <i className="fas fa-wand-magic-sparkles" />
             <div>
-              <h2 className="recommendation-title mb-1">AI Recommendations</h2>
+              <h2 className="recommendation-title mb-1">{t('recommendations.title')}</h2>
               <p className="recommendation-subtitle mb-0">
-                {data?.message ?? 'Personalized suggestions will appear after you explore some products.'}
+                {data?.message ?? t('recommendations.defaultEmptyMessage')}
               </p>
             </div>
           </div>
@@ -132,13 +134,13 @@ export const RecommendationSection = ({
               <div>
                 <span className="recommendation-eyebrow">
                   <i className="fas fa-wand-magic-sparkles me-2" />
-                  AI Recommendations
+                  {t('recommendations.eyebrow')}
                 </span>
                 <h2 className="recommendation-title mb-1">{section.title}</h2>
                 <p className="recommendation-subtitle mb-0">{section.subtitle}</p>
               </div>
               <Link to="/shop" className="btn btn-outline-primary rounded-pill">
-                Explore more <i className="fas fa-arrow-right ms-2" />
+                {t('recommendations.exploreMore')} <i className="fas fa-arrow-right ms-2" />
               </Link>
             </div>
 
@@ -169,7 +171,7 @@ export const RecommendationSection = ({
                       </p>
                       <button className="btn btn-primary w-100 rounded-pill" onClick={() => handleAddToCart(product)}>
                         <i className="fas fa-cart-plus me-2" />
-                        Add to Cart
+                        {t('recommendations.addToCart')}
                       </button>
                     </div>
                   </article>

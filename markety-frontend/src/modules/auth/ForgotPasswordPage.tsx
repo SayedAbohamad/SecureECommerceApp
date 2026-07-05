@@ -19,10 +19,10 @@ export const ForgotPasswordPage = () => {
 
     if (!email.trim()) {
       await Swal.fire({
-        title: 'Email Required',
-        text: 'Please enter your email address.',
+        title: t('auth.emailRequiredTitle'),
+        text: t('auth.emailRequiredText'),
         icon: 'warning',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('auth.ok'),
         confirmButtonColor: '#5B3DC8',
       });
       return;
@@ -41,7 +41,7 @@ export const ForgotPasswordPage = () => {
 
       if (err instanceof AxiosError) {
         if (!err.response) {
-          errorMessage = 'Failed to connect to the server. Please check your internet connection and try again.';
+          errorMessage = t('auth.connectionError');
         } else if (err.response?.data) {
           const responseData = err.response.data;
           if (typeof responseData === 'string') {
@@ -68,7 +68,7 @@ export const ForgotPasswordPage = () => {
       <div className="mk-login-orb mk-login-orb--violet" aria-hidden="true" />
       <div className="mk-login-orb mk-login-orb--blue" aria-hidden="true" />
 
-      <section className="mk-login-hero" aria-label="Password reset">
+      <section className="mk-login-hero" aria-label={t('auth.passwordResetLabel')}>
         <header className="mk-login-brand">
           <span className="mk-login-brand__mark" aria-hidden="true">
             <img className="mk-login-logo-image" src="/Marketylogo.jpeg" alt="" />
@@ -82,21 +82,21 @@ export const ForgotPasswordPage = () => {
         <div className="mk-login-hero__intro">
           <span className="mk-login-eyebrow">
             <i className="fas fa-key" aria-hidden="true" />
-            Password reset
+            {t('auth.passwordResetLabel')}
           </span>
           <h1>
-            Secure account <span>recovery</span>
+            {t('auth.secureAccountRecoveryPrefix')} <span>{t('auth.recovery')}</span>
           </h1>
           <p>
-            Enter your account email and we will send a short-lived reset link protected by reCAPTCHA.
+            {t('auth.forgotHeroCopy')}
           </p>
         </div>
 
         <div className="mk-login-features mt-5">
           {[
-            ['fas fa-shield-alt', 'Protected by reCAPTCHA', 'We verify reset requests before sending mail.'],
-            ['fas fa-clock', 'Short-lived reset link', 'Reset links expire quickly to protect your account.'],
-            ['fas fa-envelope-open-text', 'Email-only recovery', 'Instructions are sent to the registered inbox.'],
+            ['fas fa-shield-alt', t('auth.recaptchaFeatureTitle'), t('auth.recaptchaFeatureDesc')],
+            ['fas fa-clock', t('auth.shortLivedFeatureTitle'), t('auth.shortLivedFeatureDesc')],
+            ['fas fa-envelope-open-text', t('auth.emailOnlyFeatureTitle'), t('auth.emailOnlyFeatureDesc')],
           ].map(([icon, title, description]) => (
             <article className="mk-login-feature" key={title}>
               <span className="mk-login-feature__icon">
@@ -148,7 +148,7 @@ export const ForgotPasswordPage = () => {
                 <input
                   id="forgot-email"
                   type="email"
-                  placeholder="name@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -174,7 +174,7 @@ export const ForgotPasswordPage = () => {
           </form>
 
           <p className="mk-login-register">
-            Remember your password? <Link to="/login">Sign in here</Link>
+            {t('auth.rememberPasswordPrefix')} <Link to="/login">{t('auth.signInHere')}</Link>
           </p>
         </motion.div>
       </section>

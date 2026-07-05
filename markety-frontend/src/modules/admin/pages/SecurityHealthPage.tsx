@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import classNames from 'classnames';
 import { securityHealthApi, SecurityCheck } from '../../../api';
@@ -57,6 +58,7 @@ const CheckCard = ({ icon, check }: { icon: string; check: SecurityCheck }) => (
 const scoreColor = (status: string) => (status === 'Good' ? '#10b981' : status === 'Warning' ? '#f59e0b' : '#dc2626');
 
 export const SecurityHealthPage = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [newIp, setNewIp] = useState('');
   const [newReason, setNewReason] = useState('');
@@ -103,13 +105,13 @@ export const SecurityHealthPage = () => {
         <div>
           <h4 className="fw-bold mb-1">
             <i className="fas fa-heartbeat me-2 text-primary" />
-            Security Health Dashboard
+            {t('admin.securityHealthPage.heading')}
           </h4>
-          <small className="text-muted">Live snapshot of authentication, network, and header security posture.</small>
+          <small className="text-muted">{t('admin.securityHealthPage.subtitle')}</small>
         </div>
         <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => refetch()} disabled={isFetching}>
           <i className="fas fa-rotate me-2" />
-          {isFetching ? 'Refreshing...' : 'Refresh'}
+          {isFetching ? t('admin.securityHealthPage.refreshing') : t('admin.securityHealthPage.refresh')}
         </button>
       </div>
 
@@ -135,10 +137,10 @@ export const SecurityHealthPage = () => {
                   {health.score}
                 </text>
               </svg>
-              <h5 className="fw-bold mt-3 mb-1">Overall Security Score</h5>
+              <h5 className="fw-bold mt-3 mb-1">{t('admin.securityHealthPage.overallScore')}</h5>
               <span className={statusBadge(health.scoreStatus)}>{health.scoreStatus}</span>
               <small className="text-muted mt-2">
-                Generated {new Date(health.generatedAt).toLocaleString()}
+                {t('admin.securityHealthPage.generatedAt', { date: new Date(health.generatedAt).toLocaleString() })}
               </small>
             </div>
           </div>
@@ -180,7 +182,7 @@ export const SecurityHealthPage = () => {
             <div className="card-body">
               <h5 className="fw-semibold mb-3">
                 <i className="fas fa-shield-halved me-2" />
-                Security Headers Detail
+                {t('admin.securityHealthPage.securityHeadersDetail')}
               </h5>
               <ul className="list-group list-group-flush">
                 {health.headerDetails.map((header) => (
@@ -202,7 +204,7 @@ export const SecurityHealthPage = () => {
             <div className="card-body">
               <h5 className="fw-semibold mb-3">
                 <i className="fas fa-ban me-2" />
-                Manage Blocked IPs
+                {t('admin.securityHealthPage.manageBlockedIps')}
               </h5>
               <form
                 className="d-flex gap-2 mb-3 flex-wrap"
@@ -213,7 +215,7 @@ export const SecurityHealthPage = () => {
               >
                 <input
                   className="form-control form-control-sm"
-                  placeholder="IP address"
+                  placeholder={t('admin.securityHealthPage.ipAddressPlaceholder')}
                   value={newIp}
                   onChange={(e) => setNewIp(e.target.value)}
                   style={{ maxWidth: 160 }}
@@ -221,19 +223,19 @@ export const SecurityHealthPage = () => {
                 />
                 <input
                   className="form-control form-control-sm"
-                  placeholder="Reason (optional)"
+                  placeholder={t('admin.securityHealthPage.reasonPlaceholder')}
                   value={newReason}
                   onChange={(e) => setNewReason(e.target.value)}
                   style={{ maxWidth: 220 }}
                 />
                 <button type="submit" className="btn btn-primary btn-sm" disabled={addMutation.isPending}>
                   <i className="fas fa-plus me-1" />
-                  Block
+                  {t('admin.securityHealthPage.block')}
                 </button>
               </form>
 
               <ul className="list-group list-group-flush">
-                {(blockedIps ?? []).length === 0 && <li className="list-group-item">No IPs blocked yet.</li>}
+                {(blockedIps ?? []).length === 0 && <li className="list-group-item">{t('admin.securityHealthPage.noIpsBlocked')}</li>}
                 {(blockedIps ?? [])
                   .filter((b) => b.isActive)
                   .map((entry) => (

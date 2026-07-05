@@ -1,5 +1,6 @@
 import { ChangeEvent, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { orderApi } from '../../../api';
 import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
 import { showToast } from '../../../utils/toast';
@@ -9,6 +10,7 @@ import { formatCurrencyEGP } from '../../../utils/currency';
 const statusOptions: string[] = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
 
 export const OrdersPage = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -29,22 +31,22 @@ export const OrdersPage = () => {
     try {
       await orderApi.updateStatus(orderId, { status: nextStatus });
       queryClient.invalidateQueries({ queryKey: ['orders', 'all'] });
-      showToast.success('Order status updated successfully');
+      showToast.success(t('admin.ordersPage.statusUpdated'));
     } catch (error) {
       console.error(error);
-      showToast.error('Unable to update order status');
+      showToast.error(t('admin.ordersPage.statusUpdateFailed'));
     }
   };
 
   const handleDelete = async (orderId: string) => {
-    if (!window.confirm('Delete this order permanently?')) return;
+    if (!window.confirm(t('admin.ordersPage.confirmDelete'))) return;
     try {
       await orderApi.remove(orderId);
       queryClient.invalidateQueries({ queryKey: ['orders', 'all'] });
-      showToast.success('Order deleted successfully');
+      showToast.success(t('admin.ordersPage.deleted'));
     } catch (error) {
       console.error(error);
-      showToast.error('Unable to delete order');
+      showToast.error(t('admin.ordersPage.deleteFailed'));
     }
   };
 
@@ -68,9 +70,9 @@ export const OrdersPage = () => {
         o.id.toLowerCase().includes(term) ||
         (o.customerEmail ?? '').toLowerCase().includes(term) ||
         (o.customerName ?? '').toLowerCase().includes(term);
-      const t = new Date(o.orderDate).getTime();
-      const passFrom = fromTs === undefined || t >= fromTs;
-      const passTo = toTs === undefined || t <= toTs;
+      const orderTs = new Date(o.orderDate).getTime();
+      const passFrom = fromTs === undefined || orderTs >= fromTs;
+      const passTo = toTs === undefined || orderTs <= toTs;
       return passStatus && passSearch && passFrom && passTo;
     });
   }, [orders, statusFilter, searchTerm, dateFrom, dateTo]);
@@ -80,7 +82,7 @@ export const OrdersPage = () => {
   }
 
   if (isError) {
-    return <div className="alert alert-danger">Unable to load orders.</div>;
+    return <div className="alert alert-danger">{t('admin.ordersPage.loadError')}</div>;
   }
 
   return (
@@ -88,14 +90,14 @@ export const OrdersPage = () => {
       <div className="card border-0 shadow-sm">
         <div className="card-body">
           <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
-            <h5 className="fw-semibold mb-0">Orders</h5>
+            <h5 className="fw-semibold mb-0">{t('admin.ordersPage.title')}</h5>
             <div className="d-flex flex-column flex-lg-row gap-2">
               <div className="input-group">
                 <span className="input-group-text"><i className="fa fa-search" /></span>
                 <input
                   type="search"
                   className="form-control"
-                  placeholder="Search by ID, name, or email"
+                  placeholder={t('admin.ordersPage.searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -105,9 +107,9 @@ export const OrdersPage = () => {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
-                <option value="all">All Statuses</option>
+                <option value="all">{t('admin.ordersPage.allStatuses')}</option>
                 {statusOptions.map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                  <option key={s} value={s}>{t(`admin.ordersPage.status${s}`)}</option>
                 ))}
               </select>
               <input type="date" className="form-control" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
@@ -128,7 +130,7 @@ export const OrdersPage = () => {
                     backgroundColor: color,
                   }}
                 />
-                <small>{label}</small>
+                <small>{t(`admin.ordersPage.status${label}`)}</small>
               </div>
             ))}
           </div>
@@ -137,13 +139,13 @@ export const OrdersPage = () => {
             <table className="table align-middle">
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Date</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                  <th>Items</th>
-                  <th className="text-end">Actions</th>
+                  <th>{t('admin.ordersPage.order')}</th>
+                  <th>{t('admin.ordersPage.customer')}</th>
+                  <th>{t('admin.ordersPage.date')}</th>
+                  <th>{t('admin.ordersPage.total')}</th>
+                  <th>{t('admin.ordersPage.status')}</th>
+                  <th>{t('admin.ordersPage.items')}</th>
+                  <th className="text-end">{t('admin.ordersPage.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -151,7 +153,7 @@ export const OrdersPage = () => {
                   <tr key={order.id}>
                     <td className="fw-semibold">{order.id.slice(0, 8)}</td>
                     <td>
-                      <div>{order.customerName ?? 'Unknown'}</div>
+                      <div>{order.customerName ?? t('admin.ordersPage.unknownCustomer')}</div>
                       <small className="text-muted">{order.customerEmail}</small>
                     </td>
                     <td>{new Date(order.orderDate).toLocaleString()}</td>
@@ -176,7 +178,7 @@ export const OrdersPage = () => {
                         >
                           {statusOptions.map((status) => (
                             <option key={status} value={status}>
-                              {status}
+                              {t(`admin.ordersPage.status${status}`)}
                             </option>
                           ))}
                         </select>
@@ -186,7 +188,7 @@ export const OrdersPage = () => {
                     <td className="text-end">
                       <button className="btn btn-sm btn-outline-danger w-100 w-sm-auto" onClick={() => handleDelete(order.id)}>
                         <i className="fas fa-trash-alt me-1" />
-                        Delete
+                        {t('admin.ordersPage.delete')}
                       </button>
                     </td>
                   </tr>

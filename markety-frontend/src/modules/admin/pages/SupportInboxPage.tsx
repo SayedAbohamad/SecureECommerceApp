@@ -1,11 +1,19 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supportApi, SupportTicket, SupportTicketClassification, SupportTicketSummary } from '../../../api';
 import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
 import { showToast } from '../../../utils/toast';
 import classNames from 'classnames';
 
+const TICKET_STATUS_LABEL_KEYS: Record<string, string> = {
+  Open: 'admin.supportInboxPage.statusOpen',
+  Replied: 'admin.supportInboxPage.statusReplied',
+  Closed: 'admin.supportInboxPage.statusClosed',
+};
+
 export const SupportInboxPage = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('');
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
@@ -28,16 +36,16 @@ export const SupportInboxPage = () => {
     try {
       const result = await supportApi.reply(selectedTicket.id, replyText);
       if (result.emailDelivered) {
-        showToast.success(result.message || 'Reply sent successfully!');
+        showToast.success(result.message || t('admin.supportInboxPage.replySentSuccess'));
       } else {
-        showToast.warning(result.emailWarning || result.message || 'Reply saved, but email delivery could not be confirmed.');
+        showToast.warning(result.emailWarning || result.message || t('admin.supportInboxPage.replySavedWarning'));
       }
       setReplyText('');
       setSelectedTicket((prev: SupportTicket | null) => prev ? { ...prev, status: 'Replied', adminReply: replyText } : null);
       queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
     } catch (error) {
       console.error(error);
-      showToast.error('Failed to send reply.');
+      showToast.error(t('admin.supportInboxPage.replyFailed'));
     } finally {
       setIsReplying(false);
     }
@@ -46,14 +54,14 @@ export const SupportInboxPage = () => {
   const handleCloseTicket = async (id: string) => {
     try {
       await supportApi.close(id);
-      showToast.success('Ticket closed.');
+      showToast.success(t('admin.supportInboxPage.ticketClosedToast'));
       if (selectedTicket?.id === id) {
         setSelectedTicket((prev: SupportTicket | null) => prev ? { ...prev, status: 'Closed' } : null);
       }
       queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
     } catch (error) {
       console.error(error);
-      showToast.error('Failed to close ticket.');
+      showToast.error(t('admin.supportInboxPage.closeFailed'));
     }
   };
 
@@ -72,40 +80,40 @@ export const SupportInboxPage = () => {
       if (action === 'summary') {
         const summary = await supportApi.summarize(selectedTicket.id);
         setAiSummary(summary);
-        showToast.success('Ticket summarized.');
+        showToast.success(t('admin.supportInboxPage.ticketSummarized'));
       } else if (action === 'reply') {
         const draft = await supportApi.suggestReply(selectedTicket.id);
         setReplyText(draft.suggestedReply);
-        showToast.success('Reply draft added for review.');
+        showToast.success(t('admin.supportInboxPage.replyDraftAdded'));
       } else {
         const classification = await supportApi.classify(selectedTicket.id);
         setAiClassification(classification);
-        showToast.success('Ticket classified.');
+        showToast.success(t('admin.supportInboxPage.ticketClassified'));
       }
     } catch (error) {
       console.error(error);
-      showToast.error('AI assistant could not complete that action.');
+      showToast.error(t('admin.supportInboxPage.aiActionFailed'));
     } finally {
       setAiLoading(null);
     }
   };
 
   if (isLoading) return <LoadingOverlay />;
-  if (isError) return <div className="alert alert-danger">Failed to load support tickets.</div>;
+  if (isError) return <div className="alert alert-danger">{t('admin.supportInboxPage.loadError')}</div>;
 
   return (
     <div className="container-fluid py-4 h-100">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="fw-bold mb-0">Support Inbox</h4>
+        <h4 className="fw-bold mb-0">{t('admin.supportInboxPage.title')}</h4>
         <select
           className="form-select w-auto"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
         >
-          <option value="">All Tickets</option>
-          <option value="Open">Open</option>
-          <option value="Replied">Replied</option>
-          <option value="Closed">Closed</option>
+          <option value="">{t('admin.supportInboxPage.allTickets')}</option>
+          <option value="Open">{t('admin.supportInboxPage.statusOpen')}</option>
+          <option value="Replied">{t('admin.supportInboxPage.statusReplied')}</option>
+          <option value="Closed">{t('admin.supportInboxPage.statusClosed')}</option>
         </select>
       </div>
 
@@ -114,7 +122,7 @@ export const SupportInboxPage = () => {
         <div className="col-md-5 col-lg-4 border-end overflow-auto" style={{ maxHeight: 'calc(100vh - 150px)' }}>
           <div className="list-group list-group-flush">
             {tickets?.length === 0 ? (
-              <div className="text-muted p-3">No tickets found.</div>
+              <div className="text-muted p-3">{t('admin.supportInboxPage.noTickets')}</div>
             ) : (
               tickets?.map((ticket) => (
                 <button
@@ -131,7 +139,7 @@ export const SupportInboxPage = () => {
                       'bg-success': ticket.status === 'Replied',
                       'bg-secondary': ticket.status === 'Closed',
                     })}>
-                      {ticket.status}
+                      {t(TICKET_STATUS_LABEL_KEYS[ticket.status]) || ticket.status}
                     </small>
                   </div>
                   <p className="mb-1 text-truncate small">{ticket.name}</p>
@@ -153,19 +161,19 @@ export const SupportInboxPage = () => {
                   <h5 className="mb-1 fw-bold">{selectedTicket.subject}</h5>
                   <div className="text-muted small">
                     From: <strong>{selectedTicket.name}</strong> ({selectedTicket.email})
-                    {selectedTicket.phone && <span> • Phone: {selectedTicket.phone}</span>}
+                    {selectedTicket.phone && <span> • {t('admin.supportInboxPage.phoneLabel', { phone: selectedTicket.phone })}</span>}
                   </div>
                 </div>
                 {selectedTicket.status !== 'Closed' && (
                   <button className="btn btn-outline-secondary btn-sm" onClick={() => handleCloseTicket(selectedTicket.id)}>
-                    Mark as Closed
+                    {t('admin.supportInboxPage.markAsClosed')}
                   </button>
                 )}
               </div>
               <div className="card-body overflow-auto flex-grow-1" style={{ backgroundColor: '#f8f9fa' }}>
                 <div className="bg-white p-3 rounded shadow-sm mb-4 border">
                   <div className="text-muted small mb-2 d-flex justify-content-between">
-                    <span>Customer Message</span>
+                    <span>{t('admin.supportInboxPage.customerMessage')}</span>
                     <span>{new Date(selectedTicket.createdAt).toLocaleString()}</span>
                   </div>
                   <p className="mb-0" style={{ whiteSpace: 'pre-wrap' }}>{selectedTicket.message}</p>
@@ -174,7 +182,7 @@ export const SupportInboxPage = () => {
                 {selectedTicket.adminReply && (
                   <div className="bg-primary bg-opacity-10 p-3 rounded shadow-sm border border-primary border-opacity-25 ms-5">
                     <div className="text-primary small mb-2 d-flex justify-content-between">
-                      <span>Our Reply ({selectedTicket.repliedBy})</span>
+                      <span>{t('admin.supportInboxPage.ourReply', { repliedBy: selectedTicket.repliedBy })}</span>
                       <span>{selectedTicket.repliedAt && new Date(selectedTicket.repliedAt).toLocaleString()}</span>
                     </div>
                     <p className="mb-0" style={{ whiteSpace: 'pre-wrap' }}>{selectedTicket.adminReply}</p>
@@ -184,8 +192,8 @@ export const SupportInboxPage = () => {
                 <div className="bg-white p-3 rounded shadow-sm border">
                   <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
-                      <h6 className="fw-semibold mb-0">AI Support Assistant</h6>
-                      <small className="text-muted">Drafts and labels are for admin review only.</small>
+                      <h6 className="fw-semibold mb-0">{t('admin.supportInboxPage.aiAssistant')}</h6>
+                      <small className="text-muted">{t('admin.supportInboxPage.aiAssistantSubtitle')}</small>
                     </div>
                     <div className="btn-group btn-group-sm">
                       <button
@@ -194,7 +202,7 @@ export const SupportInboxPage = () => {
                         disabled={!!aiLoading}
                         onClick={() => handleAiAction('summary')}
                       >
-                        {aiLoading === 'summary' ? 'Summarizing...' : 'Summarize'}
+                        {aiLoading === 'summary' ? t('admin.supportInboxPage.summarizing') : t('admin.supportInboxPage.summarize')}
                       </button>
                       <button
                         type="button"
@@ -202,7 +210,7 @@ export const SupportInboxPage = () => {
                         disabled={!!aiLoading || selectedTicket.status === 'Closed'}
                         onClick={() => handleAiAction('reply')}
                       >
-                        {aiLoading === 'reply' ? 'Drafting...' : 'Suggest Reply'}
+                        {aiLoading === 'reply' ? t('admin.supportInboxPage.drafting') : t('admin.supportInboxPage.suggestReply')}
                       </button>
                       <button
                         type="button"
@@ -210,7 +218,7 @@ export const SupportInboxPage = () => {
                         disabled={!!aiLoading}
                         onClick={() => handleAiAction('classify')}
                       >
-                        {aiLoading === 'classify' ? 'Classifying...' : 'Classify'}
+                        {aiLoading === 'classify' ? t('admin.supportInboxPage.classifying') : t('admin.supportInboxPage.classify')}
                       </button>
                     </div>
                   </div>
@@ -219,42 +227,39 @@ export const SupportInboxPage = () => {
                     <div className="d-flex gap-2">
                       <i className="fas fa-shield-alt mt-1" aria-hidden="true" />
                       <small>
-                        OWASP LLM Top 10 guardrails are enforced for support AI: prompts and ticket text are treated as untrusted,
-                        PII/secrets are redacted, and the assistant cannot change emails, send reset links, bypass 2FA, unlock
-                        accounts, or make authorization decisions. This directly addresses the Meta-style AI support failure where
-                        weak verification could lead to PII exposure and account takeover.
+                        {t('admin.supportInboxPage.guardrailsNotice')}
                       </small>
                     </div>
                   </div>
 
                   {aiSummary && (
                     <div className="alert alert-info py-2 mb-3">
-                      <div className="small text-uppercase fw-semibold mb-1">Summary</div>
+                      <div className="small text-uppercase fw-semibold mb-1">{t('admin.supportInboxPage.summaryLabel')}</div>
                       <div>{aiSummary.summary}</div>
-                      <small className="text-muted">Provider: {aiSummary.provider}</small>
+                      <small className="text-muted">{t('admin.supportInboxPage.providerLabel', { provider: aiSummary.provider })}</small>
                     </div>
                   )}
 
                   {aiClassification && (
                     <div className="d-flex flex-wrap gap-2">
-                      <span className="badge bg-danger-subtle text-danger">Priority: {aiClassification.priority}</span>
-                      <span className="badge bg-secondary-subtle text-secondary">Sentiment: {aiClassification.sentiment}</span>
-                      <span className="badge bg-primary-subtle text-primary">Category: {aiClassification.category}</span>
-                      <span className="badge bg-light text-muted border">Provider: {aiClassification.provider}</span>
+                      <span className="badge bg-danger-subtle text-danger">{t('admin.supportInboxPage.priorityLabel', { priority: aiClassification.priority })}</span>
+                      <span className="badge bg-secondary-subtle text-secondary">{t('admin.supportInboxPage.sentimentLabel', { sentiment: aiClassification.sentiment })}</span>
+                      <span className="badge bg-primary-subtle text-primary">{t('admin.supportInboxPage.categoryLabel', { category: aiClassification.category })}</span>
+                      <span className="badge bg-light text-muted border">{t('admin.supportInboxPage.providerLabel', { provider: aiClassification.provider })}</span>
                     </div>
                   )}
                 </div>
               </div>
-              
+
               <div className="card-footer bg-white border-top p-3">
                 {selectedTicket.status !== 'Closed' ? (
                   <form onSubmit={handleReply}>
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Send a Reply</label>
+                      <label className="form-label fw-semibold">{t('admin.supportInboxPage.sendReply')}</label>
                       <textarea
                         className="form-control"
                         rows={4}
-                        placeholder="Type your response here. This will be emailed to the customer."
+                        placeholder={t('admin.supportInboxPage.replyPlaceholder')}
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
                         required
@@ -263,13 +268,13 @@ export const SupportInboxPage = () => {
                     </div>
                     <div className="d-flex justify-content-end">
                       <button type="submit" className="btn btn-primary" disabled={isReplying || !replyText.trim()}>
-                        {isReplying ? 'Sending...' : 'Send Reply via Email'}
+                        {isReplying ? t('admin.supportInboxPage.sending') : t('admin.supportInboxPage.sendReplyViaEmail')}
                       </button>
                     </div>
                   </form>
                 ) : (
                   <div className="alert alert-secondary mb-0 text-center">
-                    This ticket is closed.
+                    {t('admin.supportInboxPage.ticketClosed')}
                   </div>
                 )}
               </div>
@@ -278,7 +283,7 @@ export const SupportInboxPage = () => {
             <div className="d-flex align-items-center justify-content-center h-100 text-muted">
               <div className="text-center">
                 <i className="fas fa-inbox fa-3x mb-3 opacity-50"></i>
-                <h5>Select a ticket to view details</h5>
+                <h5>{t('admin.supportInboxPage.selectTicketPrompt')}</h5>
               </div>
             </div>
           )}

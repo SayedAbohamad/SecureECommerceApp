@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Product } from '../../../types';
 import { resolveImageUrl } from '../../../utils/media';
 import { formatCurrencyEGP } from '../../../utils/currency';
@@ -11,6 +12,7 @@ interface ProductCardProps {
 }
 
 export const ProductCard = ({ product, onAddToCart, className }: ProductCardProps) => {
+  const { t } = useTranslation();
   return (
     <div className={classNames('card border-0 shadow-sm h-100 product-card', className)}>
       <div className="position-relative" style={{ height: '280px', overflow: 'hidden' }}>
@@ -26,12 +28,12 @@ export const ProductCard = ({ product, onAddToCart, className }: ProductCardProp
           <button
             className="btn btn-sm btn-primary"
             onClick={() => onAddToCart?.(product)}
-            title="Add to cart"
+            title={t('productCard.addToCart')}
             type="button"
           >
             <i className="fas fa-shopping-cart" />
           </button>
-          <Link to={`/product/${product.id}`} className="btn btn-sm btn-secondary" title="View details">
+          <Link to={`/product/${product.id}`} className="btn btn-sm btn-secondary" title={t('productCard.viewDetails')}>
             <i className="fas fa-eye" />
           </Link>
         </div>

@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { cartApi } from '../../../api';
 import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
 import { useAuth } from '../../../hooks/useAuth';
@@ -11,6 +12,7 @@ import { RecommendationSection } from '../../../components/common/Recommendation
 const cartHeroImage = `${process.env.PUBLIC_URL}/template/img/tech-page-header.svg`;
 
 export const CartPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -43,16 +45,16 @@ export const CartPage = () => {
     return (
       <>
         <PageHeader
-          title="Your Shopping Cart"
-          subtitle="Sign in to view saved items and complete your purchase."
+          title={t('cart.pageTitle')}
+          subtitle={t('cart.signInSubtitle')}
           image={cartHeroImage}
-          eyebrow="Cart"
+          eyebrow={t('cart.eyebrow')}
         />
         <div className="container py-5 text-center">
-        <h2 className="text-primary mb-3">Your cart is waiting.</h2>
-        <p className="text-muted mb-4">Sign in to access saved items and checkout faster.</p>
+        <h2 className="text-primary mb-3">{t('cart.cartWaiting')}</h2>
+        <p className="text-muted mb-4">{t('cart.signInToAccess')}</p>
         <button className="btn btn-primary btn-lg" onClick={() => navigate('/login', { state: { from: '/cart' } })}>
-          Login to Continue
+          {t('cart.loginToContinue')}
         </button>
         </div>
         <RecommendationSection placement="cart" />
@@ -64,10 +66,10 @@ export const CartPage = () => {
     return (
       <>
         <PageHeader
-          title="Your Shopping Cart"
-          subtitle="Review your selected items and proceed to checkout."
+          title={t('cart.pageTitle')}
+          subtitle={t('cart.reviewSubtitle')}
           image={cartHeroImage}
-          eyebrow="Cart"
+          eyebrow={t('cart.eyebrow')}
         />
         <LoadingOverlay />
       </>
@@ -78,14 +80,14 @@ export const CartPage = () => {
     return (
       <>
         <PageHeader
-          title="Your Shopping Cart"
-          subtitle="We couldn't load your items. Please try again."
+          title={t('cart.pageTitle')}
+          subtitle={t('cart.errorSubtitle')}
           image={cartHeroImage}
-          eyebrow="Cart"
+          eyebrow={t('cart.eyebrow')}
         />
         <div className="container py-5 text-center">
-        <h2 className="text-danger">Unable to load your cart</h2>
-        <p className="text-muted">Please refresh or try again later.</p>
+        <h2 className="text-danger">{t('cart.unableToLoadCart')}</h2>
+        <p className="text-muted">{t('cart.refreshOrTryLater')}</p>
         </div>
         <RecommendationSection placement="cart" />
       </>
@@ -97,18 +99,18 @@ export const CartPage = () => {
   return (
       <>
         <PageHeader
-          title="Your Shopping Cart"
-          subtitle="Review your selected items and proceed to checkout."
+          title={t('cart.pageTitle')}
+          subtitle={t('cart.reviewSubtitle')}
           image={cartHeroImage}
-          eyebrow="Cart"
+          eyebrow={t('cart.eyebrow')}
         />
       <div className="container py-5">
-      <h1 className="fw-bold mb-4">Shopping Cart</h1>
+      <h1 className="fw-bold mb-4">{t('cart.shoppingCartHeading')}</h1>
       {!cartItems || cartItems.length === 0 ? (
         <div className="text-center py-5">
-          <h3 className="text-muted mb-3">Your cart is empty</h3>
+          <h3 className="text-muted mb-3">{t('cart.cartEmpty')}</h3>
           <button className="btn btn-primary" onClick={() => navigate('/shop')}>
-            Continue Shopping
+            {t('cart.continueShopping')}
           </button>
         </div>
       ) : (
@@ -123,10 +125,10 @@ export const CartPage = () => {
                       <h5 className="fw-semibold">{item.productName}</h5>
                       {item.size && (
                         <p className="text-muted mb-1">
-                          <span className="badge bg-secondary me-2">Option: {item.size}</span>
+                          <span className="badge bg-secondary me-2">{t('cart.option', { size: item.size })}</span>
                         </p>
                       )}
-                      <p className="text-muted mb-2">{formatCurrencyEGP(item.price)} per unit</p>
+                      <p className="text-muted mb-2">{t('cart.perUnit', { price: formatCurrencyEGP(item.price) })}</p>
                       <div className="d-flex align-items-center gap-3">
                         <div className="input-group" style={{ width: 140 }}>
                           <button
@@ -150,7 +152,7 @@ export const CartPage = () => {
                           </button>
                         </div>
                         <button className="btn btn-link text-danger" onClick={() => handleRemove(item.productId, item.size)}>
-                          Remove
+                          {t('cart.remove')}
                         </button>
                       </div>
                     </div>
@@ -165,21 +167,21 @@ export const CartPage = () => {
           <div className="col-lg-4">
             <div className="card border-0 shadow-sm">
               <div className="card-body">
-                <h5 className="fw-semibold mb-3">Order Summary</h5>
+                <h5 className="fw-semibold mb-3">{t('cart.orderSummary')}</h5>
                 <div className="d-flex justify-content-between mb-2">
-                  <span>Subtotal</span>
+                  <span>{t('cart.subtotal')}</span>
                   <span className="fw-semibold">{formatCurrencyEGP(total)}</span>
                 </div>
                 <div className="d-flex justify-content-between mb-2">
-                  <span>Shipping</span>
-                  <span className="fw-semibold text-success">Free</span>
+                  <span>{t('cart.shipping')}</span>
+                  <span className="fw-semibold text-success">{t('cart.free')}</span>
                 </div>
                 <div className="d-flex justify-content-between border-top pt-3 mt-3">
-                  <span className="fw-bold">Total</span>
+                  <span className="fw-bold">{t('cart.total')}</span>
                   <span className="fw-bold text-primary fs-5">{formatCurrencyEGP(total)}</span>
                 </div>
                 <button className="btn btn-primary w-100 mt-4" onClick={() => navigate('/checkout')}>
-                  Proceed to Checkout
+                  {t('cart.proceedToCheckout')}
                 </button>
               </div>
             </div>

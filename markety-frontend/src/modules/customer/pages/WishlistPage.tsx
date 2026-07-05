@@ -1,4 +1,5 @@
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../hooks/useAuth';
 import { useWishlist } from '../../../hooks/useWishlist';
 import { useQueryClient } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import { formatCurrencyEGP } from '../../../utils/currency';
 const wishlistHeroImage = `${process.env.PUBLIC_URL}/template/img/tech-page-header.svg`;
 
 export const WishlistPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { wishlist, removeFromWishlist } = useWishlist();
@@ -20,16 +22,16 @@ export const WishlistPage = () => {
     return (
       <>
         <PageHeader
-          title="Your Wishlist"
-          subtitle="Sign in to view and manage your saved items."
+          title={t('wishlist.heroTitle')}
+          subtitle={t('wishlist.heroSubtitleGuest')}
           image={wishlistHeroImage}
-          eyebrow="Wishlist"
+          eyebrow={t('wishlist.heroEyebrow')}
         />
         <div className="container py-5 text-center">
-          <h2 className="text-primary mb-3">Save your favourites</h2>
-          <p className="text-muted mb-4">Create an account or sign in to keep track of items you love.</p>
+          <h2 className="text-primary mb-3">{t('wishlist.saveFavouritesHeading')}</h2>
+          <p className="text-muted mb-4">{t('wishlist.saveFavouritesCopy')}</p>
           <button className="btn btn-primary btn-lg" onClick={() => navigate('/login', { state: { from: '/wishlist' } })}>
-            Login to Continue
+            {t('wishlist.loginToContinue')}
           </button>
         </div>
       </>
@@ -45,42 +47,42 @@ export const WishlistPage = () => {
     try {
       await cartApi.add({ productId: product.id, quantity: 1 });
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      showToast.success('Item added to cart');
+      showToast.success(t('wishlist.itemAddedToCart'));
     } catch (error) {
       console.error(error);
-      showToast.error('Unable to add to cart. Please try again.');
+      showToast.error(t('wishlist.unableToAddToCart'));
     }
   };
 
   const handleRemoveFromWishlist = (productId: string) => {
     removeFromWishlist(productId);
-    showToast.success('Item removed from wishlist');
+    showToast.success(t('wishlist.itemRemoved'));
   };
 
   return (
     <>
       <PageHeader
-        title="Your Wishlist"
-        subtitle="Items you've saved for later."
+        title={t('wishlist.heroTitle')}
+        subtitle={t('wishlist.heroSubtitle')}
         image={wishlistHeroImage}
-        eyebrow="Wishlist"
+        eyebrow={t('wishlist.heroEyebrow')}
       />
       <div className="container py-5">
         {wishlist.length === 0 ? (
           <div className="text-center text-muted">
             <i className="fas fa-heart fa-3x text-primary mb-3"></i>
-            <h4 className="mb-2">Your wishlist is empty</h4>
-            <p>Browse our catalogue and add items to your wishlist.</p>
+            <h4 className="mb-2">{t('wishlist.emptyHeading')}</h4>
+            <p>{t('wishlist.emptyCopy')}</p>
             <button className="btn btn-outline-primary" onClick={() => navigate('/shop')}>
-              Explore Products
+              {t('wishlist.exploreProducts')}
             </button>
           </div>
         ) : (
           <>
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-4">
-              <h3 className="mb-0">Saved Items ({wishlist.length})</h3>
+              <h3 className="mb-0">{t('wishlist.savedItems', { count: wishlist.length })}</h3>
               <button className="btn btn-outline-secondary" onClick={() => navigate('/shop')}>
-                Continue Shopping
+                {t('wishlist.continueShopping')}
               </button>
             </div>
             <div className="card border-0 shadow-sm">
@@ -89,11 +91,11 @@ export const WishlistPage = () => {
                   <table className="table align-middle mb-0">
                     <thead className="table-light">
                       <tr>
-                        <th style={{ width: '100px' }}>Image</th>
-                        <th>Product</th>
-                        <th>Category</th>
-                        <th>Price</th>
-                        <th className="text-center">Actions</th>
+                        <th style={{ width: '100px' }}>{t('wishlist.columnImage')}</th>
+                        <th>{t('wishlist.columnProduct')}</th>
+                        <th>{t('wishlist.columnCategory')}</th>
+                        <th>{t('wishlist.columnPrice')}</th>
+                        <th className="text-center">{t('wishlist.columnActions')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -119,7 +121,7 @@ export const WishlistPage = () => {
                             </p>
                           </td>
                           <td>
-                            <span className="badge bg-secondary">{product.categoryName || 'N/A'}</span>
+                            <span className="badge bg-secondary">{product.categoryName || t('wishlist.notAvailable')}</span>
                           </td>
                           <td>
                             <div className="d-flex flex-column">
@@ -136,15 +138,15 @@ export const WishlistPage = () => {
                               <button
                                 className="btn btn-sm btn-primary"
                                 onClick={() => handleAddToCart(product)}
-                                title="Add to cart"
+                                title={t('wishlist.addToCartTitle')}
                               >
                                 <i className="fas fa-shopping-cart me-1" />
-                                Add to Cart
+                                {t('wishlist.addToCart')}
                               </button>
                               <button
                                 className="btn btn-sm btn-outline-danger"
                                 onClick={() => handleRemoveFromWishlist(product.id)}
-                                title="Remove from wishlist"
+                                title={t('wishlist.removeFromWishlistTitle')}
                               >
                                 <i className="fas fa-trash" />
                               </button>

@@ -1,6 +1,7 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { categoryApi, productApi } from '../../../api';
 import { Product } from '../../../types';
 import { GeneratedProductContent } from '../../../types/productAi';
@@ -52,21 +53,22 @@ const toProductSlug = (value: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-const getProductImageError = (file: File): string | null => {
+const getProductImageError = (file: File, t: (key: string) => string): string | null => {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
   if (!PRODUCT_IMAGE_EXTENSIONS.has(extension)) {
-    return 'Please choose a JPG, JPEG, PNG, WEBP, or GIF image.';
+    return t('admin.productsPage.invalidImageExtension');
   }
   if (file.size === 0) {
-    return 'The selected image is empty.';
+    return t('admin.productsPage.emptyImage');
   }
   if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
-    return 'Each product image must be 5 MB or smaller.';
+    return t('admin.productsPage.imageTooLarge');
   }
   return null;
 };
 
 export const ProductsPage = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [formState, setFormState] = useState<ProductFormState>({ ...defaultForm });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -137,7 +139,7 @@ export const ProductsPage = () => {
 
   const handleGenerateAiContent = async () => {
     if (!formState.name.trim()) {
-      showToast.error('Enter a product name first so AI has something to work with.');
+      showToast.error(t('admin.productsPage.enterNameFirst'));
       return;
     }
     setAiGenerating(true);
@@ -159,7 +161,7 @@ export const ProductsPage = () => {
       setAiResult(result);
     } catch (error) {
       console.error(error);
-      showToast.error('Unable to generate AI content right now.');
+      showToast.error(t('admin.productsPage.aiContentError'));
       setAiPanelOpen(false);
     } finally {
       setAiGenerating(false);
@@ -170,7 +172,7 @@ export const ProductsPage = () => {
     if (!aiResult) return;
     setDescriptionMode('text');
     setFormState((prev) => ({ ...prev, description: aiResult.description }));
-    showToast.success('AI description applied — review before saving.');
+    showToast.success(t('admin.productsPage.aiDescriptionApplied'));
   };
 
   const applyAiSpecifications = () => {
@@ -181,7 +183,7 @@ export const ProductsPage = () => {
       const additions = aiResult.specifications.map((s) => ({ key: s.key, value: s.value }));
       return [...withoutEmpty, ...additions];
     });
-    showToast.success('AI specifications added — review before saving.');
+    showToast.success(t('admin.productsPage.aiSpecsApplied'));
   };
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -205,12 +207,12 @@ export const ProductsPage = () => {
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const imageError = getProductImageError(file);
+      const imageError = getProductImageError(file, t);
       if (imageError) {
         event.target.value = '';
         setFormState((prev) => ({ ...prev, image: null }));
         void Swal.fire({
-          title: 'Invalid Product Image',
+          title: t('admin.productsPage.invalidImageTitle'),
           text: imageError,
           icon: 'error',
           confirmButtonColor: '#5B3DC8',
@@ -230,13 +232,13 @@ export const ProductsPage = () => {
     const files = event.target.files;
     if (files) {
       const filesArray = Array.from(files);
-      const invalidFile = filesArray.find((file) => getProductImageError(file));
+      const invalidFile = filesArray.find((file) => getProductImageError(file, t));
       if (invalidFile) {
-        const imageError = getProductImageError(invalidFile);
+        const imageError = getProductImageError(invalidFile, t);
         event.target.value = '';
         setFormState((prev) => ({ ...prev, additionalImages: [] }));
         void Swal.fire({
-          title: 'Invalid Additional Image',
+          title: t('admin.productsPage.invalidAdditionalImageTitle'),
           text: `${invalidFile.name}: ${imageError}`,
           icon: 'error',
           confirmButtonColor: '#5B3DC8',
@@ -270,10 +272,10 @@ export const ProductsPage = () => {
     // 2. Validate required fields (sizes is optional now!)
     if (!formState.name.trim() || !finalDescription || !formState.price || formState.stock === '' || !formState.categoryId || !formState.slug) {
       await Swal.fire({
-        title: 'Validation Error',
-        text: 'Please fill in all required fields (Name, Description/Specifications, Price, Stock, Category, Slug).',
+        title: t('admin.productsPage.validationErrorTitle'),
+        text: t('admin.productsPage.validationErrorText'),
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('admin.productsPage.ok'),
         confirmButtonColor: '#5B3DC8',
       });
       return;
@@ -281,8 +283,8 @@ export const ProductsPage = () => {
 
     if (!formState.id && !formState.image) {
       await Swal.fire({
-        title: 'Product Image Required',
-        text: 'Please choose a JPG, JPEG, PNG, WEBP, or GIF image up to 5 MB.',
+        title: t('admin.productsPage.imageRequiredTitle'),
+        text: t('admin.productsPage.imageRequiredText'),
         icon: 'error',
         confirmButtonColor: '#5B3DC8',
       });
@@ -291,8 +293,8 @@ export const ProductsPage = () => {
 
     if (!/^[a-z0-9-]+$/.test(formState.slug)) {
       await Swal.fire({
-        title: 'Invalid Slug',
-        text: 'The slug may only contain lowercase letters, numbers, and hyphens.',
+        title: t('admin.productsPage.invalidSlugTitle'),
+        text: t('admin.productsPage.invalidSlugText'),
         icon: 'error',
         confirmButtonColor: '#5B3DC8',
       });
@@ -304,8 +306,8 @@ export const ProductsPage = () => {
     if (!Number.isFinite(price) || price < 0.01 || price > 1_000_000 ||
         !Number.isInteger(stock) || stock < 0 || stock > 100_000) {
       await Swal.fire({
-        title: 'Invalid Price or Stock',
-        text: 'Price must be between 0.01 and 1,000,000, and stock must be a whole number between 0 and 100,000.',
+        title: t('admin.productsPage.invalidPriceStockTitle'),
+        text: t('admin.productsPage.invalidPriceStockText'),
         icon: 'error',
         confirmButtonColor: '#5B3DC8',
       });
@@ -349,8 +351,8 @@ export const ProductsPage = () => {
       setIsFormExpanded(false);
     } catch (error) {
       console.error(error);
-      let errorMessage = 'Unable to save the product. Please try again.';
-      
+      let errorMessage = t('admin.productsPage.unableToSaveDefault');
+
       if (error instanceof AxiosError && error.response?.data) {
         // Try to extract error message from response
         const responseData = error.response.data;
@@ -367,16 +369,16 @@ export const ProductsPage = () => {
         }
       }
       if (error instanceof AxiosError && error.response?.status === 401) {
-        errorMessage = 'Your admin session has expired. Please sign in again, then retry adding the product.';
+        errorMessage = t('admin.productsPage.sessionExpired');
       } else if (error instanceof AxiosError && error.response?.status === 403) {
-        errorMessage = 'Your account does not have permission to manage products.';
+        errorMessage = t('admin.productsPage.noPermission');
       }
 
       await Swal.fire({
-        title: 'Error',
+        title: t('admin.productsPage.unableToSaveTitle'),
         text: errorMessage,
         icon: 'error',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('admin.productsPage.ok'),
         confirmButtonColor: '#5B3DC8',
       });
     } finally {
@@ -435,7 +437,7 @@ export const ProductsPage = () => {
   };
 
   const handleDelete = async (productId: string) => {
-    if (!window.confirm('Delete this product?')) {
+    if (!window.confirm(t('admin.productsPage.confirmDelete'))) {
       return;
     }
 
@@ -444,7 +446,7 @@ export const ProductsPage = () => {
       await queryClient.invalidateQueries({ queryKey: ['products', 'catalog'] });
     } catch (error) {
       console.error(error);
-      alert('Unable to delete product.');
+      alert(t('admin.productsPage.unableToDelete'));
     }
   };
 
@@ -453,7 +455,7 @@ export const ProductsPage = () => {
   }
 
   if (categoriesError || productsError) {
-    return <div className="alert alert-danger">Unable to load product data.</div>;
+    return <div className="alert alert-danger">{t('admin.productsPage.loadError')}</div>;
   }
 
   const totalProducts = products?.length ?? 0;
@@ -482,24 +484,24 @@ export const ProductsPage = () => {
           <i className="fas fa-box-open" />
         </div>
         <div className="position-relative">
-          <h3 className="fw-bold mb-1 text-white">Product Studio</h3>
-          <p className="mb-3 text-white-50">Manage catalog products with a streamlined premium workflow.</p>
+          <h3 className="fw-bold mb-1 text-white">{t('admin.productsPage.studioTitle')}</h3>
+          <p className="mb-3 text-white-50">{t('admin.productsPage.studioSubtitle')}</p>
           <div className="row g-3">
             <div className="col-md-4">
               <div className="rounded-4 p-3 border" style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(14,165,233,0.3) 100%)', borderColor: 'rgba(255,255,255,0.25)' }}>
-                <p className="small text-white-50 mb-1">Products</p>
+                <p className="small text-white-50 mb-1">{t('admin.productsPage.statProducts')}</p>
                 <h4 className="mb-0 text-white fw-bold">{totalProducts}</h4>
               </div>
             </div>
             <div className="col-md-4">
               <div className="rounded-4 p-3 border" style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(34,197,94,0.3) 100%)', borderColor: 'rgba(255,255,255,0.25)' }}>
-                <p className="small text-white-50 mb-1">Total Stock</p>
+                <p className="small text-white-50 mb-1">{t('admin.productsPage.statTotalStock')}</p>
                 <h4 className="mb-0 text-white fw-bold">{totalStock}</h4>
               </div>
             </div>
             <div className="col-md-4">
               <div className="rounded-4 p-3 border" style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(251,146,60,0.3) 100%)', borderColor: 'rgba(255,255,255,0.25)' }}>
-                <p className="small text-white-50 mb-1">Avg Price</p>
+                <p className="small text-white-50 mb-1">{t('admin.productsPage.statAvgPrice')}</p>
                 <h4 className="mb-0 text-white fw-bold">{formatCurrencyEGP(averagePrice)}</h4>
               </div>
             </div>
@@ -511,18 +513,18 @@ export const ProductsPage = () => {
         <div className="card-body">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-              <h5 className="fw-semibold mb-1">Product Form</h5>
-              <p className="text-muted mb-0 small">Create or edit products in one expandable premium panel.</p>
+              <h5 className="fw-semibold mb-1">{t('admin.productsPage.formTitle')}</h5>
+              <p className="text-muted mb-0 small">{t('admin.productsPage.formSubtitle')}</p>
             </div>
             {!isFormExpanded ? (
               <button type="button" className="btn btn-primary" onClick={openCreateForm}>
                 <i className="fas fa-plus me-2" />
-                Add Product
+                {t('admin.productsPage.addProduct')}
               </button>
             ) : (
               <button type="button" className="btn btn-outline-secondary" onClick={closeForm}>
                 <i className="fas fa-chevron-up me-2" />
-                Collapse
+                {t('admin.productsPage.collapse')}
               </button>
             )}
           </div>
@@ -536,14 +538,14 @@ export const ProductsPage = () => {
                 className="mt-4 border rounded-4 p-4 bg-light-subtle overflow-hidden"
               >
               <div className="d-flex align-items-center justify-content-between mb-3">
-                <h6 className="fw-semibold mb-0">{formState.id ? 'Edit Product' : 'Add Product'}</h6>
+                <h6 className="fw-semibold mb-0">{formState.id ? t('admin.productsPage.editProduct') : t('admin.productsPage.addProduct')}</h6>
                 <span className={`badge ${formState.id ? 'bg-warning-subtle text-warning' : 'bg-success-subtle text-success'}`}>
-                  {formState.id ? 'Edit Mode' : 'Create Mode'}
+                  {formState.id ? t('admin.productsPage.editMode') : t('admin.productsPage.createMode')}
                 </span>
               </div>
               <form className="d-flex flex-column gap-3" onSubmit={handleSubmit}>
                 <div>
-                  <label className="form-label">Name</label>
+                  <label className="form-label">{t('admin.productsPage.name')}</label>
                   <input
                     type="text"
                     className="form-control"
@@ -555,7 +557,7 @@ export const ProductsPage = () => {
                 </div>
                  <div>
                   <div className="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                    <label className="form-label mb-0 fw-semibold text-dark"><i className="fas fa-align-left text-primary me-1.5" />Product Description / Specifications</label>
+                    <label className="form-label mb-0 fw-semibold text-dark"><i className="fas fa-align-left text-primary me-1.5" />{t('admin.productsPage.descriptionSpecs')}</label>
                     <div className="d-flex align-items-center gap-2 flex-wrap">
                       <button
                         type="button"
@@ -564,7 +566,7 @@ export const ProductsPage = () => {
                         disabled={aiGenerating}
                       >
                         <i className="fas fa-wand-magic-sparkles me-1.5" />
-                        {aiGenerating ? 'Generating...' : 'AI Assist'}
+                        {aiGenerating ? t('admin.productsPage.generating') : t('admin.productsPage.aiAssist')}
                       </button>
                       <div className="btn-group btn-group-sm rounded-3 overflow-hidden shadow-sm" style={{ border: '1px solid rgba(0,0,0,0.08)' }}>
                         <button
@@ -574,7 +576,7 @@ export const ProductsPage = () => {
                           style={{ border: 'none' }}
                         >
                           <i className="fas fa-list-alt me-1.5" />
-                          Specifications (Key-Value)
+                          {t('admin.productsPage.specsTab')}
                         </button>
                         <button
                           type="button"
@@ -583,7 +585,7 @@ export const ProductsPage = () => {
                           style={{ border: 'none' }}
                         >
                           <i className="fas fa-file-alt me-1.5" />
-                          Plain Text
+                          {t('admin.productsPage.textTab')}
                         </button>
                       </div>
                     </div>
@@ -593,7 +595,7 @@ export const ProductsPage = () => {
                     <div className="border border-primary-subtle rounded-4 p-3 mb-3" style={{ background: 'linear-gradient(135deg, rgba(91,61,200,0.05) 0%, rgba(124,95,224,0.08) 100%)' }}>
                       <div className="d-flex align-items-center justify-content-between mb-2">
                         <span className="fw-semibold small text-primary">
-                          <i className="fas fa-wand-magic-sparkles me-1" /> AI-Generated Draft {aiResult && <span className="badge bg-light text-muted ms-1">{aiResult.provider}</span>}
+                          <i className="fas fa-wand-magic-sparkles me-1" /> {t('admin.productsPage.aiGeneratedDraft')} {aiResult && <span className="badge bg-light text-muted ms-1">{aiResult.provider}</span>}
                         </span>
                         <button type="button" className="btn btn-sm btn-link text-muted p-0" onClick={() => setAiPanelOpen(false)}>
                           <i className="fas fa-xmark" />
@@ -624,16 +626,16 @@ export const ProductsPage = () => {
                           )}
                           <div className="d-flex gap-2 flex-wrap">
                             <button type="button" className="btn btn-sm btn-primary" onClick={applyAiDescription}>
-                              Use as Description
+                              {t('admin.productsPage.useAsDescription')}
                             </button>
                             {aiResult.specifications.length > 0 && (
                               <button type="button" className="btn btn-sm btn-outline-primary" onClick={applyAiSpecifications}>
-                                Use as Specifications
+                                {t('admin.productsPage.useAsSpecifications')}
                               </button>
                             )}
                           </div>
                           <p className="text-muted mt-2 mb-0" style={{ fontSize: '0.75rem' }}>
-                            Review before saving — AI drafts may need edits.
+                            {t('admin.productsPage.reviewAiDrafts')}
                           </p>
                         </>
                       )}
@@ -646,9 +648,9 @@ export const ProductsPage = () => {
                         <table className="table table-borderless mb-0 align-middle">
                           <thead>
                             <tr className="border-bottom text-muted" style={{ fontSize: '0.85rem' }}>
-                              <th className="py-2 fw-semibold" style={{ width: '40%' }}>Feature Name (Key)</th>
-                              <th className="py-2 fw-semibold" style={{ width: '50%' }}>Feature Value (Value)</th>
-                              <th className="py-2 text-center" style={{ width: '10%' }}>Actions</th>
+                              <th className="py-2 fw-semibold" style={{ width: '40%' }}>{t('admin.productsPage.featureName')}</th>
+                              <th className="py-2 fw-semibold" style={{ width: '50%' }}>{t('admin.productsPage.featureValue')}</th>
+                              <th className="py-2 text-center" style={{ width: '10%' }}>{t('admin.productsPage.actions')}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -658,7 +660,7 @@ export const ProductsPage = () => {
                                   <input
                                     type="text"
                                     className="form-control form-control-sm rounded-3 border"
-                                    placeholder="e.g., Processor, Memory, Refresh Rate"
+                                    placeholder={t('admin.productsPage.keyPlaceholder')}
                                     value={spec.key}
                                     onChange={(e) => handleSpecChange(idx, 'key', e.target.value)}
                                   />
@@ -667,7 +669,7 @@ export const ProductsPage = () => {
                                   <input
                                     type="text"
                                     className="form-control form-control-sm rounded-3 border"
-                                    placeholder="e.g., Ryzen 7 7800X3D, 32GB DDR5, 165Hz"
+                                    placeholder={t('admin.productsPage.valuePlaceholder')}
                                     value={spec.value}
                                     onChange={(e) => handleSpecChange(idx, 'value', e.target.value)}
                                   />
@@ -694,7 +696,7 @@ export const ProductsPage = () => {
                           onClick={addSpecRow}
                         >
                           <i className="fas fa-plus me-1.5" />
-                          Add Row
+                          {t('admin.productsPage.addRow')}
                         </button>
                       </div>
                     </div>
@@ -706,7 +708,7 @@ export const ProductsPage = () => {
                         name="description"
                         value={formState.description}
                         onChange={handleInputChange}
-                        placeholder="Write a plain text product description..."
+                        placeholder={t('admin.productsPage.plainTextPlaceholder')}
                         required={descriptionMode === 'text'}
                       />
                     </div>
@@ -714,7 +716,7 @@ export const ProductsPage = () => {
                 </div>
                 <div className="row g-3">
                   <div className="col-md-6">
-                    <label className="form-label">Price</label>
+                    <label className="form-label">{t('admin.productsPage.price')}</label>
                     <input
                       type="number"
                       step="0.01"
@@ -728,7 +730,7 @@ export const ProductsPage = () => {
                     />
                   </div>
                   <div className="col-md-6">
-                    <label className="form-label">Stock</label>
+                    <label className="form-label">{t('admin.productsPage.stock')}</label>
                     <input
                       type="number"
                       min="0"
@@ -743,7 +745,7 @@ export const ProductsPage = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="form-label">Category</label>
+                  <label className="form-label">{t('admin.productsPage.category')}</label>
                   <select
                     className="form-select"
                     name="categoryId"
@@ -751,7 +753,7 @@ export const ProductsPage = () => {
                     onChange={handleInputChange}
                     required
                   >
-                    <option value="">Select a category</option>
+                    <option value="">{t('admin.productsPage.selectCategory')}</option>
                     {categories?.map((category) => (
                       <option key={category.id} value={category.id}>
                         {category.name}
@@ -760,7 +762,7 @@ export const ProductsPage = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="form-label">Slug</label>
+                  <label className="form-label">{t('admin.productsPage.slug')}</label>
                   <input
                     type="text"
                     className="form-control"
@@ -768,28 +770,28 @@ export const ProductsPage = () => {
                     value={formState.slug}
                     onChange={handleInputChange}
                     pattern="[a-z0-9-]+"
-                    placeholder="generated-from-product-name"
+                    placeholder={t('admin.productsPage.slugPlaceholder')}
                     required
                   />
-                  <small className="form-text text-muted">Lowercase letters, numbers, and hyphens only. It is generated automatically from the product name.</small>
+                  <small className="form-text text-muted">{t('admin.productsPage.slugHelp')}</small>
                 </div>
                 <div>
-                  <label className="form-label fw-semibold text-dark"><i className="fas fa-sliders-h text-primary me-1.5" />Options / Variants (comma-separated) - <span className="text-muted fw-normal">Optional</span></label>
+                  <label className="form-label fw-semibold text-dark"><i className="fas fa-sliders-h text-primary me-1.5" />{t('admin.productsPage.optionsVariants')} - <span className="text-muted fw-normal">{t('admin.productsPage.optional')}</span></label>
                   <input
                     type="text"
                     className="form-control rounded-3"
                     name="sizes"
                     value={formState.sizes}
                     onChange={handleInputChange}
-                    placeholder="e.g., 16GB / 1TB, 32GB / 1TB, Black, White"
+                    placeholder={t('admin.productsPage.optionsPlaceholder')}
                   />
-                  <small className="form-text text-muted">Enter configurations, capacities, switch types, or colors separated by commas. Leave empty when the product has one configuration.</small>
+                  <small className="form-text text-muted">{t('admin.productsPage.optionsHelp')}</small>
                 </div>
                 <div>
-                  <label className="form-label">Product Image {formState.id ? '(leave empty to keep current)' : ''}</label>
+                  <label className="form-label">{t('admin.productsPage.productImage')} {formState.id ? t('admin.productsPage.leaveEmptyToKeep') : ''}</label>
                   {formState.currentImageUrl && (
                     <div className="mb-2">
-                      <p className="text-muted small mb-1">Current Image:</p>
+                      <p className="text-muted small mb-1">{t('admin.productsPage.currentImage')}</p>
                       <img
                         src={resolveImageUrl(formState.currentImageUrl)}
                         alt="Current product"
@@ -806,10 +808,10 @@ export const ProductsPage = () => {
                     key={formState.id || 'new'}
                     required={!formState.id}
                   />
-                  <small className="form-text text-muted">JPG, JPEG, PNG, WEBP, or GIF. Maximum 5 MB.</small>
+                  <small className="form-text text-muted">{t('admin.productsPage.imageHelp')}</small>
                   {formState.image && (
                     <div className="mt-2">
-                      <p className="text-muted small mb-1">New Image Preview:</p>
+                      <p className="text-muted small mb-1">{t('admin.productsPage.newImagePreview')}</p>
                       <img
                         src={URL.createObjectURL(formState.image)}
                         alt="Preview"
@@ -820,10 +822,10 @@ export const ProductsPage = () => {
                   )}
                 </div>
                 <div>
-                  <label className="form-label">Additional Product Images {formState.id ? '(leave empty to keep current)' : ''}</label>
+                  <label className="form-label">{t('admin.productsPage.additionalImages')} {formState.id ? t('admin.productsPage.leaveEmptyToKeep') : ''}</label>
                   {formState.currentAdditionalImages && formState.currentAdditionalImages.length > 0 && (
                     <div className="mb-2">
-                      <p className="text-muted small mb-1">Current Additional Images:</p>
+                      <p className="text-muted small mb-1">{t('admin.productsPage.currentAdditionalImages')}</p>
                       <div className="d-flex flex-wrap gap-2">
                         {formState.currentAdditionalImages.map((imgUrl, index) => (
                           <img
@@ -847,7 +849,7 @@ export const ProductsPage = () => {
                   />
                   {formState.additionalImages && formState.additionalImages.length > 0 && (
                     <div className="mt-2">
-                      <p className="text-muted small mb-1">New Additional Images Preview:</p>
+                      <p className="text-muted small mb-1">{t('admin.productsPage.newAdditionalImagesPreview')}</p>
                       <div className="d-flex flex-wrap gap-2">
                         {formState.additionalImages.map((file, index) => (
                           <img
@@ -864,10 +866,10 @@ export const ProductsPage = () => {
                 </div>
                 <div className="d-flex gap-2">
                   <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? 'Saving...' : formState.id ? 'Update Product' : 'Create Product'}
+                    {isSubmitting ? t('admin.productsPage.saving') : formState.id ? t('admin.productsPage.updateProduct') : t('admin.productsPage.createProduct')}
                   </button>
                   <button type="button" className="btn btn-outline-secondary" onClick={closeForm}>
-                    Cancel
+                    {t('admin.productsPage.cancel')}
                   </button>
                 </div>
               </form>
@@ -880,7 +882,7 @@ export const ProductsPage = () => {
       <div className="card border-0 shadow-sm">
         <div className="card-body">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h5 className="fw-semibold mb-0">Products</h5>
+            <h5 className="fw-semibold mb-0">{t('admin.productsPage.products')}</h5>
             <div className="d-flex align-items-center gap-2">
               <button
                 type="button"
@@ -888,7 +890,7 @@ export const ProductsPage = () => {
                 onClick={() => setViewMode('table')}
               >
                 <i className="fas fa-table me-2" />
-                Table
+                {t('admin.productsPage.table')}
               </button>
               <button
                 type="button"
@@ -896,25 +898,25 @@ export const ProductsPage = () => {
                 onClick={() => setViewMode('cards')}
               >
                 <i className="fas fa-grip me-2" />
-                Cards
+                {t('admin.productsPage.cards')}
               </button>
-              <span className="badge bg-primary-subtle text-primary">{totalProducts} items</span>
+              <span className="badge bg-primary-subtle text-primary">{totalProducts} {t('admin.productsPage.items')}</span>
             </div>
           </div>
 
           {totalProducts === 0 ? (
-            <div className="alert alert-warning mb-0">No products found.</div>
+            <div className="alert alert-warning mb-0">{t('admin.productsPage.noProducts')}</div>
           ) : viewMode === 'table' ? (
             <div className="table-responsive">
               <table className="table align-middle">
                 <thead>
                   <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Stock</th>
-                    <th>Image</th>
-                    <th className="text-end">Actions</th>
+                    <th>{t('admin.productsPage.product')}</th>
+                    <th>{t('admin.productsPage.categoryColumn')}</th>
+                    <th>{t('admin.productsPage.priceColumn')}</th>
+                    <th>{t('admin.productsPage.stockColumn')}</th>
+                    <th>{t('admin.productsPage.image')}</th>
+                    <th className="text-end">{t('admin.productsPage.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -930,10 +932,10 @@ export const ProductsPage = () => {
                       <td className="text-end">
                       <div className="btn-group flex-wrap gap-1 justify-content-end">
                           <button className="btn btn-sm btn-outline-primary" onClick={() => handleEdit(product)}>
-                            Edit
+                            {t('admin.productsPage.edit')}
                           </button>
                           <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(product.id)}>
-                            Delete
+                            {t('admin.productsPage.delete')}
                           </button>
                         </div>
                       </td>
@@ -957,7 +959,7 @@ export const ProductsPage = () => {
                     ) : (
                       <div className="d-flex align-items-center justify-content-center text-muted" style={{ height: 180, background: '#f1f3f5' }}>
                         <i className="fas fa-image me-2" />
-                        No image
+                        {t('admin.productsPage.noImage')}
                       </div>
                     )}
                     <div className="card-body d-flex flex-column">
@@ -965,17 +967,17 @@ export const ProductsPage = () => {
                         <h6 className="mb-0 fw-semibold">{product.name}</h6>
                         <span className="badge bg-primary-subtle text-primary">{product.categoryName}</span>
                       </div>
-                      <p className="small text-muted mb-2">Slug: {product.slug ?? '--'}</p>
+                      <p className="small text-muted mb-2">{t('admin.productsPage.slugLabel', { slug: product.slug ?? '--' })}</p>
                       <div className="d-flex gap-2 mb-3">
                         <span className="badge bg-success-subtle text-success">{formatCurrencyEGP(product.price)}</span>
-                        <span className="badge bg-info-subtle text-info">Stock: {product.stock}</span>
+                        <span className="badge bg-info-subtle text-info">{t('admin.productsPage.stockLabel', { count: product.stock })}</span>
                       </div>
                       <div className="mt-auto d-flex gap-2">
                         <button className="btn btn-sm btn-outline-primary w-100" onClick={() => handleEdit(product)}>
-                          Edit
+                          {t('admin.productsPage.edit')}
                         </button>
                         <button className="btn btn-sm btn-outline-danger w-100" onClick={() => handleDelete(product.id)}>
-                          Delete
+                          {t('admin.productsPage.delete')}
                         </button>
                       </div>
                     </div>
