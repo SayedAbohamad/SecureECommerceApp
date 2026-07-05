@@ -26,6 +26,12 @@ const SettingsPage = lazy(() => import('../modules/customer/pages/SettingsPage')
 const NotificationsPage = lazy(() =>
   import('../modules/customer/pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })),
 );
+const SupportTicketsPage = lazy(() =>
+  import('../modules/customer/pages/SupportTicketsPage').then((m) => ({ default: m.SupportTicketsPage })),
+);
+const SupportTicketDetailPage = lazy(() =>
+  import('../modules/customer/pages/SupportTicketDetailPage').then((m) => ({ default: m.SupportTicketDetailPage })),
+);
 
 const LoginPage = lazy(() => import('../modules/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('../modules/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
@@ -73,6 +79,8 @@ export const AppRouter = () => {
           <Route path="orders/:id" element={<OrderDetailsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="profile/notifications" element={<NotificationsPage />} />
+          <Route path="support" element={<SupportTicketsPage />} />
+          <Route path="support/:id" element={<SupportTicketDetailPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
 

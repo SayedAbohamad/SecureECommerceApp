@@ -185,6 +185,18 @@ export const ProfilePage = () => {
             </div>
 
             <div className="card border-0 shadow-sm mt-4">
+              <div className="card-body p-4 d-flex align-items-center justify-content-between cursor-pointer" style={{ cursor: 'pointer' }} onClick={() => navigate('/support')}>
+                <div>
+                  <h5 className="fw-semibold mb-1">{t('profile.mySupportTickets')}</h5>
+                  <p className="small text-muted mb-0">{t('profile.mySupportTicketsCopy')}</p>
+                </div>
+                <div className="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center" style={{ width: 40, height: 40 }}>
+                  <i className="fas fa-headset" />
+                </div>
+              </div>
+            </div>
+
+            <div className="card border-0 shadow-sm mt-4">
               <div className="card-body p-4">
                 <h5 className="fw-semibold mb-3">{t('profile.securityInformation')}</h5>
                 <div className="row g-3">

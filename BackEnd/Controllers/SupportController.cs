@@ -128,13 +128,20 @@ namespace BackEnd.Controllers
             return Ok(tickets);
         }
 
-        // ── Get single ticket ─────────────────────────────────────────────
+        // ── Get single ticket (staff, or the ticket's own submitter) ──────
         [HttpGet("{id:guid}")]
-        [Authorize(Roles = "Admin,Manager")]
+        [Authorize]
         public async Task<ActionResult> GetById(Guid id)
         {
             var ticket = await _context.SupportTickets.FindAsync(id);
             if (ticket == null) return NotFound();
+
+            if (!User.IsInRole("Admin") && !User.IsInRole("Manager"))
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(userId) || ticket.UserId != userId)
+                    return Forbid();
+            }
 
             return Ok(new
             {
@@ -227,7 +234,7 @@ namespace BackEnd.Controllers
                     Title = "Support Ticket Replied",
                     Message = $"Your support ticket '{ticket.Subject}' has received a reply.",
                     Type = "Support",
-                    Link = "/contact",
+                    Link = $"/support/{ticket.Id}",
                     CreatedAt = DateTime.UtcNow
                 };
                 _context.Notifications.Add(notification);
