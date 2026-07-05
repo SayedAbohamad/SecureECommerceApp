@@ -5,8 +5,8 @@ import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
 import { showToast } from '../../../utils/toast';
 import { formatCurrencyEGP } from '../../../utils/currency';
 
-// Match backend enum exactly (Note: 'Deliverd' typo in backend)
-const statusOptions: string[] = ['Pending', 'Processing', 'Shipped', 'Deliverd', 'Cancelled'];
+// Match backend OrderStatus enum exactly
+const statusOptions: string[] = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
 
 export const OrdersPage = () => {
   const queryClient = useQueryClient();
@@ -52,7 +52,7 @@ export const OrdersPage = () => {
     Pending: '#6c757d',
     Processing: '#5B3DC8',
     Shipped: '#6610f2',
-    Deliverd: '#198754',
+    Delivered: '#198754',
     Cancelled: '#dc3545',
   };
 

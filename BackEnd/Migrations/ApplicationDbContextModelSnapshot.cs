@@ -442,9 +442,6 @@ namespace BackEnd.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("ApplicationUserId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -493,8 +490,6 @@ namespace BackEnd.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("OrderDate");
 
@@ -840,6 +835,10 @@ namespace BackEnd.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ApplicableCategoryId");
+
+                    b.HasIndex("ApplicableProductId");
+
                     b.ToTable("PromoCodes");
                 });
 
@@ -913,10 +912,25 @@ namespace BackEnd.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Message")
                         .IsRequired()
@@ -946,10 +960,18 @@ namespace BackEnd.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("UserId")
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("SupportTickets");
                 });
@@ -1296,12 +1318,8 @@ namespace BackEnd.Migrations
 
             modelBuilder.Entity("BackEnd.Models.Order", b =>
                 {
-                    b.HasOne("BackEnd.Models.ApplicationUser", null)
-                        .WithMany("Orders")
-                        .HasForeignKey("ApplicationUserId");
-
                     b.HasOne("BackEnd.Models.ApplicationUser", "User")
-                        .WithMany()
+                        .WithMany("Orders")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1350,6 +1368,19 @@ namespace BackEnd.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("BackEnd.Models.PromoCode", b =>
+                {
+                    b.HasOne("BackEnd.Models.Category", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicableCategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("BackEnd.Models.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicableProductId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("BackEnd.Models.Review", b =>
                 {
                     b.HasOne("BackEnd.Models.Product", "Product")
@@ -1365,6 +1396,16 @@ namespace BackEnd.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BackEnd.Models.SupportTicket", b =>
+                {
+                    b.HasOne("BackEnd.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("User");
                 });

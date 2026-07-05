@@ -58,9 +58,12 @@ namespace BackEnd.Models
                    .Property(r => r.Comment)
                    .HasMaxLength(2000);
 
+            // WithMany(u => u.Orders) ties this FK to ApplicationUser.Orders explicitly — without
+            // it, EF also discovers that collection navigation on its own and adds a second,
+            // redundant "ApplicationUserId" shadow FK to satisfy it (never populated by app code).
             builder.Entity<Order>()
                    .HasOne(o => o.User)
-                   .WithMany()
+                   .WithMany(u => u.Orders)
                    .HasForeignKey(o => o.UserId);
 
             builder.Entity<OrderItem>()
@@ -124,6 +127,24 @@ namespace BackEnd.Models
             builder.Entity<FailedLoginAttempt>().HasIndex(e => e.IpAddress);
 
             builder.Entity<BlockedIpAddress>().HasIndex(e => e.IpAddress).IsUnique();
+
+            builder.Entity<PromoCode>()
+                   .HasOne<Category>()
+                   .WithMany()
+                   .HasForeignKey(p => p.ApplicableCategoryId)
+                   .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<PromoCode>()
+                   .HasOne<Product>()
+                   .WithMany()
+                   .HasForeignKey(p => p.ApplicableProductId)
+                   .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<SupportTicket>()
+                   .HasOne(t => t.User)
+                   .WithMany()
+                   .HasForeignKey(t => t.UserId)
+                   .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

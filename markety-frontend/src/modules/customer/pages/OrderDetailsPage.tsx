@@ -142,7 +142,7 @@ export const OrderDetailsPage = () => {
                 <span className="fw-bold">Total</span>
                 <span className="fw-bold text-primary fs-5">{formatCurrencyEGP(order.totalAmount)}</span>
               </div>
-              {order.status !== 'Deliverd' && order.status !== 'Cancelled' && (
+              {order.status !== 'Delivered' && order.status !== 'Cancelled' && (
                 <button
                   className="btn btn-danger w-100 mt-4"
                   onClick={handleCancel}

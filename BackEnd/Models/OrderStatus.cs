@@ -5,7 +5,7 @@
         Pending,
         Processing,
         Shipped,
-        Deliverd,
+        Delivered,
         Cancelled
     }
 

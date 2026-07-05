@@ -2,10 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace BackEnd.Models
 {
-    public class SupportTicket
+    public class SupportTicket : BaseEntity
     {
-        public Guid Id { get; set; } = Guid.NewGuid();
-
         [Required]
         [MaxLength(100)]
         public string Name { get; set; } = string.Empty;
@@ -28,8 +26,6 @@ namespace BackEnd.Models
 
         public TicketStatus Status { get; set; } = TicketStatus.Open;
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
         // Admin reply
         [MaxLength(4000)]
         public string? AdminReply { get; set; }
@@ -38,8 +34,9 @@ namespace BackEnd.Models
 
         public string? RepliedBy { get; set; }
 
-        // Optional: link to logged-in user
+        // Optional: link to logged-in user (guests may submit tickets anonymously)
         public string? UserId { get; set; }
+        public ApplicationUser? User { get; set; }
     }
 
     public enum TicketStatus

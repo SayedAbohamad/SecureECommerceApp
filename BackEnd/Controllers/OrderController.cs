@@ -291,7 +291,7 @@ namespace BackEnd.Controllers
                 return NotFound("Order not found.");
 
             // Only allow cancel if not yet delivered or already cancelled
-            if (order.Status == OrderStatus.Deliverd)
+            if (order.Status == OrderStatus.Delivered)
                 return BadRequest("Cannot cancel a delivered order.");
 
             if (order.Status == OrderStatus.Cancelled)
