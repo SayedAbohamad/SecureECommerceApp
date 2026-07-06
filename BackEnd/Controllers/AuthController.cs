@@ -33,7 +33,7 @@ namespace BackEnd.Controllers
                 new OpenIdConnectConfigurationRetriever());
 
         private readonly UserManager<ApplicationUser> _userManager;
-        public readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IConfiguration _config;
         private readonly ILogger<AuthController> _logger;
@@ -879,7 +879,7 @@ namespace BackEnd.Controllers
             // Combine expiration and token with a delimiter
             var customToken = $"{expirationTime}|{identityToken}";
 
-            var frontendBaseUrl = (_config["Frontend:BaseUrl"] ?? _config["Stripe:FrontendBaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
+            var frontendBaseUrl = (_config["AppSettings:FrontendBaseUrl"] ?? _config["Frontend:BaseUrl"] ?? _config["Stripe:FrontendBaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
             var resetLink = $"{frontendBaseUrl}/reset-password?email={Uri.EscapeDataString(model.Email)}&token={Uri.EscapeDataString(customToken)}";
 
             try

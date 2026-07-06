@@ -27,7 +27,7 @@ export const CustomerLayout = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const { data: cartItems } = useQuery({
-    queryKey: ['cart', 'layout'],
+    queryKey: ['cart'],
     queryFn: cartApi.get,
     enabled: Boolean(user),
   });
@@ -383,10 +383,10 @@ export const CustomerLayout = () => {
                       </div>
                       <div className="d-grid gap-2">
                         <button className="btn btn-primary btn-sm" onClick={() => navigate('/cart')}>
-                          View Full Cart
+                          {t('navbar.viewFullCart')}
                         </button>
                         <button className="btn btn-outline-primary btn-sm" onClick={() => navigate('/checkout')}>
-                          Quick Checkout
+                          {t('navbar.quickCheckout')}
                         </button>
                       </div>
                     </div>
@@ -542,11 +542,11 @@ export const CustomerLayout = () => {
                     <Dropdown.Menu className="mk-nav-account-menu border-0 shadow">
                       <Dropdown.Item as={NavLink} to="/profile" className="d-flex align-items-center gap-2">
                         <i className="fas fa-id-badge text-primary" />
-                        Profile
+                        {t('nav.profile')}
                       </Dropdown.Item>
                       <Dropdown.Item as={NavLink} to="/settings" className="d-flex align-items-center gap-2">
                         <i className="fas fa-cog text-primary" />
-                        Settings
+                        {t('nav.settings')}
                       </Dropdown.Item>
                       <Dropdown.Divider />
                       <Dropdown.Item as="button" onClick={handleLogout} className="d-flex align-items-center gap-2 text-danger">

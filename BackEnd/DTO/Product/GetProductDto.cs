@@ -13,7 +13,7 @@ namespace BackEnd.DTO.Product
         public Guid CategoryId { get; set; }
         public string CategoryName { get; set; }
 
-        public decimal oldPrice { get; set; }
+        public decimal OldPrice { get; set; }
 
         public string ImageUrl { get; set; }
         public string? AdditionalImages { get; set; } // JSON array of additional image URLs

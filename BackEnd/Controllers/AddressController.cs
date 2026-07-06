@@ -28,6 +28,16 @@ namespace BackEnd.Controllers
 
             var addresses = await _context.Set<UserAddress>()
                 .Where(a => a.UserId == userId)
+                .Select(a => new AddressResponseDto
+                {
+                    Id = a.Id,
+                    Street = a.Street,
+                    City = a.City,
+                    State = a.State,
+                    Country = a.Country,
+                    ZipCode = a.ZipCode,
+                    IsDefault = a.IsDefault
+                })
                 .ToListAsync();
 
             return Ok(addresses);
@@ -60,7 +70,16 @@ namespace BackEnd.Controllers
             _context.UserAddresses.Add(address);
             await _context.SaveChangesAsync();
 
-            return Ok(address);
+            return Ok(new AddressResponseDto
+            {
+                Id = address.Id,
+                Street = address.Street,
+                City = address.City,
+                State = address.State,
+                Country = address.Country,
+                ZipCode = address.ZipCode,
+                IsDefault = address.IsDefault
+            });
         }
 
         [HttpPut("{id}")]
@@ -77,15 +96,26 @@ namespace BackEnd.Controllers
             address.State = model.State;
             address.Country = model.Country;
             address.ZipCode = model.ZipCode;
-            
+
             if (model.IsDefault && !address.IsDefault)
             {
                 await ClearDefaultAddresses(userId!);
+                // Also update the user's main address string when setting a new default
+                await UpdateUserMainAddress(userId!, address);
             }
             address.IsDefault = model.IsDefault;
 
             await _context.SaveChangesAsync();
-            return Ok(address);
+            return Ok(new AddressResponseDto
+            {
+                Id = address.Id,
+                Street = address.Street,
+                City = address.City,
+                State = address.State,
+                Country = address.Country,
+                ZipCode = address.ZipCode,
+                IsDefault = address.IsDefault
+            });
         }
 
         [HttpDelete("{id}")]
@@ -148,6 +178,17 @@ namespace BackEnd.Controllers
 
     public class AddressDto
     {
+        public string Street { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
+        public string? State { get; set; }
+        public string? Country { get; set; }
+        public string? ZipCode { get; set; }
+        public bool IsDefault { get; set; }
+    }
+
+    public class AddressResponseDto
+    {
+        public Guid Id { get; set; }
         public string Street { get; set; } = string.Empty;
         public string City { get; set; } = string.Empty;
         public string? State { get; set; }

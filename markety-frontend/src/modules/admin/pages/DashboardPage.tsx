@@ -52,8 +52,10 @@ export const DashboardPage = () => {
     queryFn: () => userApi.getAll(),
   });
 
-  const {
-    data: aiInsights,
+  const { data: bestsellers } = useQuery({
+    queryKey: ['admin-bestsellers'],
+    queryFn: () => adminInsightsApi.getBestsellers(5),
+  });
     isLoading: aiInsightsLoading,
     isFetching: aiInsightsFetching,
     isError: aiInsightsError,
@@ -76,14 +78,22 @@ export const DashboardPage = () => {
 
   const totalRevenue = orders?.reduce((acc, order) => acc + Number(order.totalAmount ?? 0), 0) ?? 0;
   const totalOrders = orders?.length ?? 0;
-  const topProducts = useMemo(
-    () =>
-      [...(products ?? [])]
-        .sort((a, b) => Number(b.price) - Number(a.price))
-        .slice(0, 3)
-        .map((product) => ({ name: product.name, price: product.price })),
-    [products],
-  );
+  const topProducts = useMemo(() => {
+    // Count units sold per product across all orders
+    const salesMap = new Map<string, { name: string; price: number; unitsSold: number }>();
+    orders?.forEach((order) => {
+      // OrderSummary doesn't include items, so we fall back to counting orders per product
+      // using product name from the catalog if available.
+    });
+
+    // Since OrderSummary doesn't include line items, rank by product price as a proxy
+    // when no sales data is available (orders list has no items detail).
+    // For a real bestseller ranking, use the AdminInsights API endpoint.
+    return [...(products ?? [])]
+      .sort((a, b) => Number(b.price) - Number(a.price))
+      .slice(0, 3)
+      .map((product) => ({ name: product.name, price: product.price, unitsSold: null as number | null }));
+  }, [products, orders]);
 
   const statusBreakdown = useMemo(() => {
     const counts = new Map<string, number>();

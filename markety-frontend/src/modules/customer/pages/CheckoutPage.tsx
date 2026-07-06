@@ -110,8 +110,20 @@ export const CheckoutPage = () => {
 
           const savedPromo = sessionStorage.getItem('applied_promo_code') || undefined;
           const recaptchaToken = await executeRecaptcha('checkout');
-          await orderApi.checkout({ paymentMethod: 'CreditCard', promoCode: savedPromo, recaptchaToken });
+          const savedShipping = JSON.parse(sessionStorage.getItem('checkout_shipping') || '{}');
+          await orderApi.checkout({
+            paymentMethod: 'CreditCard',
+            promoCode: savedPromo,
+            recaptchaToken,
+            shippingStreet: savedShipping.street || '',
+            shippingCity: savedShipping.city || '',
+            shippingState: savedShipping.state,
+            shippingCountry: savedShipping.country || 'Egypt',
+            shippingZipCode: savedShipping.zipCode,
+            shippingPhone: savedShipping.phone || '',
+          });
           sessionStorage.removeItem('applied_promo_code');
+          sessionStorage.removeItem('checkout_shipping');
           queryClient.setQueryData(['cart'], []);
           await queryClient.invalidateQueries({ queryKey: ['cart'] });
           sessionStorage.setItem(handledKey, 'true');
@@ -186,6 +198,15 @@ export const CheckoutPage = () => {
         } else {
           sessionStorage.removeItem('applied_promo_code');
         }
+        // Save shipping info for after Stripe redirect
+        sessionStorage.setItem('checkout_shipping', JSON.stringify({
+          street: formData.street,
+          city: formData.city,
+          state: '',
+          country: 'Egypt',
+          zipCode: formData.zipCode,
+          phone: formData.phoneNumber,
+        }));
         const recaptchaToken = await executeRecaptcha('stripe_checkout');
         const session = await orderApi.createStripeCheckoutSession(appliedPromo?.code, recaptchaToken);
         if (!session.url) {
@@ -196,7 +217,17 @@ export const CheckoutPage = () => {
       }
 
       const recaptchaToken = await executeRecaptcha('checkout');
-      await orderApi.checkout({ paymentMethod, promoCode: appliedPromo?.code, recaptchaToken });
+      await orderApi.checkout({
+        paymentMethod,
+        promoCode: appliedPromo?.code,
+        recaptchaToken,
+        shippingStreet: formData.street,
+        shippingCity: formData.city,
+        shippingState: '',
+        shippingCountry: 'Egypt',
+        shippingZipCode: formData.zipCode,
+        shippingPhone: formData.phoneNumber,
+      });
       queryClient.setQueryData(['cart'], []);
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
 

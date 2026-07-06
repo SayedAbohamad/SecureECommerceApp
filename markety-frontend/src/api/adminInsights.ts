@@ -28,6 +28,13 @@ export interface SecurityInsights {
   generatedAt: string;
 }
 
+export interface BestsellerProduct {
+  productId: string;
+  productName: string;
+  totalUnitsSold: number;
+  totalRevenue: number;
+}
+
 export const adminInsightsApi = {
   async getInsights(): Promise<AdminInsights> {
     const { data } = await axiosClient.get<AdminInsights>('admin/insights');
@@ -36,6 +43,11 @@ export const adminInsightsApi = {
 
   async getSecurityInsights(): Promise<SecurityInsights> {
     const { data } = await axiosClient.get<SecurityInsights>('admin/security-insights');
+    return data;
+  },
+
+  async getBestsellers(top = 5): Promise<BestsellerProduct[]> {
+    const { data } = await axiosClient.get<BestsellerProduct[]>(`admin/insights/bestsellers?top=${top}`);
     return data;
   },
 };

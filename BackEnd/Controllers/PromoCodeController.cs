@@ -175,9 +175,13 @@ namespace BackEnd.Controllers
             var promo = await _context.PromoCodes.FindAsync(id);
             if (promo == null) return NotFound();
 
-            _context.PromoCodes.Remove(promo);
+            // Soft delete — preserves historical references in orders
+            promo.IsDeleted = true;
+            promo.IsActive = false;
+            promo.UpdatedAt = DateTime.UtcNow;
+            promo.UpdatedBy = User.Identity?.Name;
             await _context.SaveChangesAsync();
-            _logger.LogInformation("Promo code deleted: {Code} by {User}", promo.Code, User.Identity?.Name);
+            _logger.LogInformation("Promo code soft-deleted: {Code} by {User}", promo.Code, User.Identity?.Name);
             return NoContent();
         }
 
@@ -311,7 +315,38 @@ namespace BackEnd.Controllers
                     discount = 0; // Shipping cost handled separately
                     break;
                 case DiscountType.BuyXGetY:
-                    discount = 0; // Complex logic, handled at checkout
+                    if (promo.BuyQuantity.HasValue && promo.GetQuantity.HasValue
+                        && promo.BuyQuantity.Value > 0 && promo.GetQuantity.Value > 0)
+                    {
+                        if (!string.IsNullOrEmpty(userId))
+                        {
+                            var cart2 = await _context.Carts
+                                .Include(c => c.Items)
+                                .ThenInclude(i => i.Product)
+                                .FirstOrDefaultAsync(c => c.UserId == userId);
+
+                            if (cart2 != null && cart2.Items.Any())
+                            {
+                                var eligibleItems = promo.ApplicableProductId.HasValue
+                                    ? cart2.Items.Where(i => i.ProductId == promo.ApplicableProductId.Value).ToList()
+                                    : promo.ApplicableCategoryId.HasValue
+                                        ? cart2.Items.Where(i => i.Product.CategoryId == promo.ApplicableCategoryId.Value).ToList()
+                                        : cart2.Items.ToList();
+
+                                int totalEligibleQty = eligibleItems.Sum(i => i.Quantity);
+                                int cycleSize = promo.BuyQuantity.Value + promo.GetQuantity.Value;
+                                int freeUnits = (totalEligibleQty / cycleSize) * promo.GetQuantity.Value;
+
+                                if (freeUnits > 0)
+                                {
+                                    decimal unitPrice = eligibleItems.Count > 0 ? eligibleItems.Min(i => i.Product.Price) : 0;
+                                    discount = freeUnits * unitPrice;
+                                    if (promo.MaxDiscountAmount.HasValue)
+                                        discount = Math.Min(discount, promo.MaxDiscountAmount.Value);
+                                }
+                            }
+                        }
+                    }
                     break;
             }
 

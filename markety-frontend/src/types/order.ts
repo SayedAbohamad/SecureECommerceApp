@@ -36,6 +36,12 @@ export interface CheckoutPayload {
   paymentMethod: string;
   promoCode?: string;
   recaptchaToken?: string;
+  shippingStreet: string;
+  shippingCity: string;
+  shippingState?: string;
+  shippingCountry: string;
+  shippingZipCode?: string;
+  shippingPhone: string;
 }
 
 export interface StripeCheckoutSessionResponse {

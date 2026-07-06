@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { CustomerLayout } from '../layouts/CustomerLayout';
 import { ProtectedRoute } from '../components/common/ProtectedRoute';
 import { LoadingOverlay } from '../components/common/LoadingOverlay';
@@ -40,6 +40,10 @@ const ForgotPasswordPage = lazy(() =>
 );
 const ResetPasswordPage = lazy(() =>
   import('../modules/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
+);
+
+const NotFoundPage = lazy(() =>
+  import('../modules/customer/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
 
 const AdminLayout = lazy(() => import('../layouts/AdminLayout').then((m) => ({ default: m.AdminLayout })));
@@ -128,7 +132,7 @@ export const AppRouter = () => {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
   );

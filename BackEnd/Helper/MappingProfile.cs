@@ -18,7 +18,7 @@ namespace BackEnd.Helper
             CreateMap<UpdateProductDto, Product>()
                 .ForMember(d=>d.ImageUrl,opt=>opt.Ignore())
                 .ForMember(d=>d.AdditionalImages,opt=>opt.Ignore());
-            CreateMap<Product, GetProductDto>().ForMember(p=>p.oldPrice,opt=>opt.MapFrom(src=>(src.Price)*1.1m));
+            CreateMap<Product, GetProductDto>().ForMember(p=>p.OldPrice,opt=>opt.MapFrom(src=>(src.Price)*1.1m));
 
             CreateMap<CartItem, CartItemDto>()
                 .ForMember(d => d.ProductName, opt => opt.MapFrom(src => src.Product.Name))

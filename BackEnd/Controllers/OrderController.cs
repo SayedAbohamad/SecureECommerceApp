@@ -153,6 +153,34 @@ namespace BackEnd.Controllers
                         case DiscountType.FreeShipping:
                             discount = 0;
                             break;
+                        case DiscountType.BuyXGetY:
+                            // Buy X Get Y: for every (BuyQty + GetQty) units in matching items,
+                            // the GetQty units are free (cheapest items are discounted).
+                            if (promo.BuyQuantity.HasValue && promo.GetQuantity.HasValue
+                                && promo.BuyQuantity.Value > 0 && promo.GetQuantity.Value > 0)
+                            {
+                                var eligibleItems = promo.ApplicableProductId.HasValue
+                                    ? cart.Items.Where(i => i.ProductId == promo.ApplicableProductId.Value).ToList()
+                                    : promo.ApplicableCategoryId.HasValue
+                                        ? cart.Items.Where(i => i.Product.CategoryId == promo.ApplicableCategoryId.Value).ToList()
+                                        : cart.Items.ToList();
+
+                                int totalEligibleQty = eligibleItems.Sum(i => i.Quantity);
+                                int cycleSize = promo.BuyQuantity.Value + promo.GetQuantity.Value;
+                                int freeUnits = (totalEligibleQty / cycleSize) * promo.GetQuantity.Value;
+
+                                if (freeUnits > 0)
+                                {
+                                    // Apply discount to the cheapest units first
+                                    decimal unitPrice = eligibleItems.Count > 0
+                                        ? eligibleItems.Min(i => i.Product.Price)
+                                        : 0;
+                                    discount = freeUnits * unitPrice;
+                                    if (promo.MaxDiscountAmount.HasValue)
+                                        discount = Math.Min(discount, promo.MaxDiscountAmount.Value);
+                                }
+                            }
+                            break;
                     }
 
                     discountAmountApplied = discount;
@@ -187,6 +215,12 @@ namespace BackEnd.Controllers
                     TotalAmount = totalAmount,
                     PromoCode = appliedPromoCode,
                     DiscountAmount = discountAmountApplied,
+                    ShippingStreet = dto.ShippingStreet,
+                    ShippingCity = dto.ShippingCity,
+                    ShippingState = dto.ShippingState,
+                    ShippingCountry = dto.ShippingCountry ?? "Egypt",
+                    ShippingZipCode = dto.ShippingZipCode,
+                    ShippingPhone = dto.ShippingPhone,
                     Items = cart.Items.Select(i => new OrderItem
                     {
                         ProductId = i.ProductId,
@@ -466,7 +500,7 @@ namespace BackEnd.Controllers
 
             try
             {
-                var frontendBaseUrl = _configuration["Stripe:FrontendBaseUrl"] ?? "http://localhost:3000";
+                var frontendBaseUrl = _configuration["AppSettings:FrontendBaseUrl"] ?? _configuration["Stripe:FrontendBaseUrl"] ?? "http://localhost:3000";
 
                 var totalAmount = cart.Items.Sum(i => i.Product.Price * i.Quantity);
                 decimal discountRatio = 0;

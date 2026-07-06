@@ -20,6 +20,7 @@ namespace BackEnd.Controllers
                 .Where(oi => oi.Order.UserId == userId)
                 .Include(oi => oi.Product)
                     .ThenInclude(p => p.Category)
+                .Where(oi => oi.Product != null && oi.Product.Category != null)
                 .GroupBy(oi => oi.Product.Category.Name)
                 .OrderByDescending(g => g.Count())
                 .Select(g => g.Key)

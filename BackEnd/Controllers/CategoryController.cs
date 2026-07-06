@@ -21,14 +21,20 @@ namespace BackEnd.Controllers
          
         
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Category>>> GetCategory()
+        public async Task<ActionResult<IEnumerable<object>>> GetCategory()
         {
-            return await _context.categories.Include(p=>p.Products).ToListAsync();
+            var categories = await _context.categories
+                .Select(c => new { c.Id, c.Name, ProductCount = c.Products.Count })
+                .ToListAsync();
+            return Ok(categories);
         }
         [HttpGet("{id}")]
-        public async Task<ActionResult<IEnumerable<Category>>> GetCategory(Guid id)
+        public async Task<ActionResult<object>> GetCategory(Guid id)
         {
-           var category =await _context.categories.FirstOrDefaultAsync(c=>c.Id == id);
+           var category = await _context.categories
+               .Where(c => c.Id == id)
+               .Select(c => new { c.Id, c.Name, ProductCount = c.Products.Count })
+               .FirstOrDefaultAsync();
             if (category == null)
             {
                 return NotFound();

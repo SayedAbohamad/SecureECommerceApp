@@ -32,12 +32,18 @@
     "items": "عناصر",
     "emptyCart": "سلتك فارغة",
     "emptyNotifications": "لا توجد إشعارات بعد",
+    "viewFullCart": "عرض السلة كاملاً",
+    "quickCheckout": "إتمام الشراء السريع",
     "freeShipping": "شحن مجاني للطلبات فوق 500 جنيه",
     "quickLinks": "روابط سريعة",
     "contactInfo": "معلومات التواصل",
     "newsletter": "النشرة البريدية",
     "subscribe": "اشتراك",
     "emailAddress": "البريد الإلكتروني"
+  },
+  "nav": {
+    "profile": "الملف الشخصي",
+    "settings": "الإعدادات"
   },
   "admin": {
     "panel": "لوحة الإدارة",
@@ -1254,6 +1260,12 @@
     "comparisonStock": "المخزون",
     "comparisonOptions": "الخيارات",
     "comparisonStandard": "قياسي"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "message": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "goHome": "الذهاب إلى الرئيسية",
+    "goBack": "العودة للخلف"
   },
   "footer": {
     "description": "وجهتك المفضلة للابتوبات وحواسيب الألعاب والمكونات والشاشات ووسائط التخزين والإكسسوارات، مع توصيل سريع وتسوق آمن.",

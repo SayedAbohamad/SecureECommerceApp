@@ -20,6 +20,12 @@ export const orderApi = {
     if (payload.recaptchaToken) {
       formData.append('RecaptchaToken', payload.recaptchaToken);
     }
+    formData.append('ShippingStreet', payload.shippingStreet);
+    formData.append('ShippingCity', payload.shippingCity);
+    if (payload.shippingState) formData.append('ShippingState', payload.shippingState);
+    formData.append('ShippingCountry', payload.shippingCountry);
+    if (payload.shippingZipCode) formData.append('ShippingZipCode', payload.shippingZipCode);
+    formData.append('ShippingPhone', payload.shippingPhone);
     const { data } = await axiosClient.post<string>(`${resource}/CheckOut`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

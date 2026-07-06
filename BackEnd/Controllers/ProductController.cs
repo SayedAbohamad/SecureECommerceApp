@@ -43,17 +43,13 @@ namespace BackEnd.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Product>>> GetProducts()
+        public async Task<ActionResult<IEnumerable<GetProductDto>>> GetProducts()
         {
-            return await _context.products.Include(c => c.Category).ToListAsync();
-        }
-
-        [AllowAnonymous]
-        [HttpGet("GetProduct2")]
-        public async Task<ActionResult<IEnumerable<GetProductDto>>> GetProducts2()
-        {
-            var products = await _context.products.Include(c => c.Category).ToListAsync();
-            return _mapper.Map<List<GetProductDto>>(products);
+            var products = await _context.products
+                .Where(p => !p.IsDeleted)
+                .Include(c => c.Category)
+                .ToListAsync();
+            return Ok(_mapper.Map<List<GetProductDto>>(products));
         }
 
         [AllowAnonymous]

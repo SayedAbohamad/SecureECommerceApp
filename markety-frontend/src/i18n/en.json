@@ -32,12 +32,18 @@
     "items": "Items",
     "emptyCart": "Your cart is empty",
     "emptyNotifications": "No notifications yet",
+    "viewFullCart": "View Full Cart",
+    "quickCheckout": "Quick Checkout",
     "freeShipping": "Free Shipping on Orders Over 500 EGP",
     "quickLinks": "Quick Links",
     "contactInfo": "Contact Info",
     "newsletter": "Newsletter",
     "subscribe": "Subscribe",
     "emailAddress": "Email Address"
+  },
+  "nav": {
+    "profile": "Profile",
+    "settings": "Settings"
   },
   "admin": {
     "panel": "ADMIN PANEL",
@@ -1254,6 +1260,12 @@
     "comparisonStock": "Stock",
     "comparisonOptions": "Options",
     "comparisonStandard": "Standard"
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "message": "The page you're looking for doesn't exist or has been moved.",
+    "goHome": "Go to Home",
+    "goBack": "Go Back"
   },
   "footer": {
     "description": "Your destination for laptops, gaming PCs, components, monitors, storage, and accessories with fast delivery and secure shopping.",
