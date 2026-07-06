@@ -56,6 +56,9 @@ export const DashboardPage = () => {
     queryKey: ['admin-bestsellers'],
     queryFn: () => adminInsightsApi.getBestsellers(5),
   });
+
+  const {
+    data: aiInsights,
     isLoading: aiInsightsLoading,
     isFetching: aiInsightsFetching,
     isError: aiInsightsError,
@@ -79,21 +82,20 @@ export const DashboardPage = () => {
   const totalRevenue = orders?.reduce((acc, order) => acc + Number(order.totalAmount ?? 0), 0) ?? 0;
   const totalOrders = orders?.length ?? 0;
   const topProducts = useMemo(() => {
-    // Count units sold per product across all orders
-    const salesMap = new Map<string, { name: string; price: number; unitsSold: number }>();
-    orders?.forEach((order) => {
-      // OrderSummary doesn't include items, so we fall back to counting orders per product
-      // using product name from the catalog if available.
-    });
-
-    // Since OrderSummary doesn't include line items, rank by product price as a proxy
-    // when no sales data is available (orders list has no items detail).
-    // For a real bestseller ranking, use the AdminInsights API endpoint.
+    // Use real bestseller data from the API if available
+    if (bestsellers && bestsellers.length > 0) {
+      return bestsellers.map((b) => ({
+        name: b.productName,
+        price: b.totalRevenue,
+        unitsSold: b.totalUnitsSold,
+      }));
+    }
+    // Fallback: sort by price when no sales data exists yet
     return [...(products ?? [])]
       .sort((a, b) => Number(b.price) - Number(a.price))
-      .slice(0, 3)
+      .slice(0, 5)
       .map((product) => ({ name: product.name, price: product.price, unitsSold: null as number | null }));
-  }, [products, orders]);
+  }, [products, bestsellers]);
 
   const statusBreakdown = useMemo(() => {
     const counts = new Map<string, number>();
@@ -419,7 +421,11 @@ export const DashboardPage = () => {
                   <li key={product.name} className="list-group-item d-flex justify-content-between align-items-center">
                     <div>
                       <p className="mb-0 fw-semibold">{product.name}</p>
-                      <small className="text-muted">{t('admin.dashboardPage.performanceCatalog')}</small>
+                      <small className="text-muted">
+                        {product.unitsSold != null
+                          ? `${product.unitsSold} units sold`
+                          : t('admin.dashboardPage.performanceCatalog')}
+                      </small>
                     </div>
                     <span className="badge bg-primary-subtle text-primary">{toCurrency(product.price)}</span>
                   </li>
